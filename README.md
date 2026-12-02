@@ -41,6 +41,7 @@ Add new site → Import an existing project → GitHub → este repositório. Bu
   - aproveitar melhor a largura (mais campos por linha no computador).
 - [ ] Campo "Colar cabeçalho do prontuário" já aberto ao carregar a página.
 - [ ] Comorbidades: trocar a opção "Nenhuma" por "Nega" (na tela e na nota).
+- [ ] Representante legal: campo de parentesco (ex.: mãe, pai, avó, tutor), impresso entre parênteses ao lado do nome no termo — ex.: "GIOVANA SIQUEIRA (MÃE)".
 - [ ] Adolescentes (< 18 anos) — aguardando posição da Secretaria sobre assinatura do responsável:
   - calcular idade pela data de nascimento;
   - seção extra: acompanhante (nome, parentesco), avaliação de capacidade para consentir, idade do parceiro, triagem de violência, sorologias e vacinas (HPV, hepatite B) oferecidas;
