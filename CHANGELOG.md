@@ -2,6 +2,12 @@
 
 Horários de Brasília. A versão em uso aparece no topo do app.
 
+## 1.7.0 — 02/12/2026 15:17
+- Lista de laboratórios do β-hCG (HEMOLAB, PRO ANALISE, BIOLAB, BIOCENTER, SÃO FRANCISCO, LAB NS FATIMA, LAB SAO PAULO, OUTROS com campo para digitar).
+- Método de apoio vem preenchido com "Preservativo ou abstinência por 21 dias" (editável).
+- Estabelecimento de inserção vem da unidade escolhida no topo e acompanha a troca de unidade; se for editado à mão, a edição é mantida.
+- Busca ativa em card próprio; o endereço ficou na identificação.
+
 ## 1.6.0 — 02/12/2026 14:58
 - "Colar cabeçalho" reduzido a duas linhas, com o botão "Preencher" ao lado.
 - Representante legal recolhido (clique para abrir). Ao informar nascimento de menor de 18, pergunta se quer incluir representante.

@@ -161,21 +161,25 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <datalist id="parentList"><option value="Mãe"></option><option value="Pai"></option><option value="Avó"></option><option value="Avô"></option><option value="Tia"></option><option value="Tio"></option><option value="Irmã"></option><option value="Irmão"></option><option value="Tutor(a)"></option><option value="Curador(a)"></option></datalist></label>
 </div>
 </details>
+<label class="f">Endereço<input id="end"></label>
+</section>
+
+<section>
+<h2>Busca ativa</h2>
 <div class="row idB">
-<label class="f">Busca ativa
+<label class="f">Contato
 <select id="autoriza"><option value="sim">Autoriza contato</option><option value="nao">Não autoriza</option></select></label>
 <label class="f">DDD<input id="ddd" inputmode="numeric" maxlength="3"></label>
 <label class="f">Telefone<input id="tel" inputmode="tel"></label>
 </div>
 <div id="contatoBox" class="col" style="gap:8px">
-<label class="f">Endereço<input id="end"></label>
 <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
 <label class="f">E-mail<input id="email" type="email"></label>
 <label class="f">Outro meio de contato<input id="outroContato"></label>
 </div>
 <div class="opts2">
-<label class="chk"><input type="checkbox" id="porCorreio"><span>Contato por correio</span></label>
-<label class="chk"><input type="checkbox" id="porVisita"><span>Visita domiciliar</span></label>
+<label class="chk"><input type="checkbox" id="porCorreio"><span>Contato por correio (endereço acima)</span></label>
+<label class="chk"><input type="checkbox" id="porVisita"><span>Visita domiciliar (endereço acima)</span></label>
 </div>
 </div>
 </section>
@@ -328,7 +332,8 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 </div>
 <div class="row">
 <label class="f">Data do exame<input id="iTesteData" type="date" data-hoje></label>
-<label class="f span2" id="iLabBox" hidden>Laboratório<input id="iLab" placeholder="Onde foi feito o β-hCG"></label>
+<label class="f" id="iLabBox" hidden>Laboratório<select id="iLabSel"><option value=""></option><option>HEMOLAB</option><option>PRO ANALISE</option><option>BIOLAB</option><option>BIOCENTER</option><option>SÃO FRANCISCO</option><option>LAB NS FATIMA</option><option>LAB SAO PAULO</option><option value="outros">OUTROS</option></select></label>
+<label class="f" id="iLabOutroBox" hidden>Qual laboratório?<input id="iLab"></label>
 </div>
 </div>
 <label class="f" id="iSemTesteBox" hidden>Motivo para não testar<input id="iSemTeste" value="gravidez excluída por critérios clínicos (OMS)"></label>
@@ -350,7 +355,7 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <select id="iPalp"><option value="sim">Sim, palpado por médico e paciente</option><option value="nao">Não palpável</option></select></label>
 </div>
 <label class="f">Intercorrências<input id="iInterc" placeholder="Vazio = sem intercorrências"></label>
-<label class="f">Método de apoio<input id="iApoio" list="apoioList" placeholder="Vazio = sem necessidade de método de apoio">
+<label class="f">Método de apoio<input id="iApoio" list="apoioList" value="Preservativo ou abstinência por 21 dias" placeholder="Vazio = sem necessidade de método de apoio">
 <datalist id="apoioList"><option value="Preservativo ou abstinência por 21 dias"></option></datalist></label>
 </section>
 
@@ -360,7 +365,7 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <label class="f">Lote<input id="iLote"></label>
 <label class="f">Validade<input id="iValidade" type="date"></label>
 </div>
-<label class="f">Estabelecimento de inserção<input id="iEstab" placeholder="Vazio = unidade escolhida no topo"></label>
+<label class="f">Estabelecimento de inserção<input id="iEstab" placeholder="Unidade escolhida no topo"></label>
 <div class="row">
 <label class="f">Retorno agendado<input id="iRetorno" type="date" data-hoje></label>
 <label class="f">Retirada/troca em
@@ -395,7 +400,7 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 
 <script>
 // ================= VERSÃO =================
-const VERSAO="1.6.0", DATA_VERSAO="02/12/2026 14:58";
+const VERSAO="1.7.0", DATA_VERSAO="02/12/2026 15:17";
 document.getElementById("ver").textContent=`v${VERSAO} · ${DATA_VERSAO}`;
 document.getElementById("rodape").textContent=`Versão ${VERSAO}, publicada em ${DATA_VERSAO} (horário de Brasília). Médico e unidade ficam salvos neste navegador; os dados da paciente ficam só nesta janela e somem ao fechar.`;
 
@@ -516,7 +521,7 @@ $("semCI").addEventListener("click",e=>{CHECKS.forEach(([k])=>$("ck_"+k).checked
 $("g").addEventListener("input",()=>{$("in_8").checked=+$("g").value>5;});
 $("outrasInd").addEventListener("input",()=>{$("in_9").checked=!!val("outrasInd");});
 $("iOutrasInd").addEventListener("input",()=>{$("ii_9").checked=!!val("iOutrasInd");});
-$("autoriza").addEventListener("change",()=>{$("contatoBox").hidden=$("autoriza").value==="nao";});
+$("autoriza").addEventListener("change",()=>{const n=$("autoriza").value==="nao";$("contatoBox").hidden=n;$("ddd").closest("label").hidden=n;$("tel").closest("label").hidden=n;});
 
 // ================= NOTA DA CONSULTA =================
 function render(){
@@ -620,8 +625,9 @@ CONDUTA: ${conduta}${val("obs")?`\n\nObs.: ${val("obs")}`:""}`;
 $("tabConsulta").addEventListener("input",render);$("tabConsulta").addEventListener("change",render);
 
 // ================= NOTA DE PROCEDIMENTO =================
+const labNome=()=>val("iLabSel")==="outros"?val("iLab"):val("iLabSel");
 function renderI(){
- $("iTesteBox").hidden=grp("iTeste")!=="sim"; $("iSemTesteBox").hidden=grp("iTeste")!=="nao"; $("iLabBox").hidden=grp("iTesteTipo")!=="β-hCG sérico";
+ $("iTesteBox").hidden=grp("iTeste")!=="sim"; $("iSemTesteBox").hidden=grp("iTeste")!=="nao"; $("iLabBox").hidden=grp("iTesteTipo")!=="β-hCG sérico"; $("iLabOutroBox").hidden=$("iLabBox").hidden||val("iLabSel")!=="outros";
  const al=[]; const add=(c,t)=>al.push(`<div class="alert ${c}"><span>${t}</span></div>`);
  if(!val("iNome"))add("warn","Preencha o nome da paciente.");
  if(!grp("iTeste"))add("warn","Informe se foi feito teste de gravidez.");
@@ -635,7 +641,7 @@ function renderI(){
  $("iAlerts").innerHTML=al.join("")||`<div class="hint">Tudo preenchido.</div>`;
 
  const incl=INCL.map((t,i)=>$("ii_"+i).checked?(i===9&&val("iOutrasInd")?`Outras: ${val("iOutrasInd")}`:t):null).filter(Boolean);
- const teste=grp("iTeste")==="sim"?`${grp("iTesteTipo")||"__"}${grp("iTesteTipo")==="β-hCG sérico"&&val("iLab")?` (laboratório ${val("iLab")})`:""} em ${br(val("iTesteData"))}: ${grp("iTesteRes")||"__"}`:grp("iTeste")==="nao"?`não realizado; ${val("iSemTeste")}`:"__";
+ const teste=grp("iTeste")==="sim"?`${grp("iTesteTipo")||"__"}${grp("iTesteTipo")==="β-hCG sérico"&&labNome()?` (laboratório ${labNome()})`:""} em ${br(val("iTesteData"))}: ${grp("iTesteRes")||"__"}`:grp("iTeste")==="nao"?`não realizado; ${val("iSemTeste")}`:"__";
  const anos=+val("iAnos"), retirada=addAnos(val("iData"),anos);
  $("iNota").textContent=
 `NOTA DE PROCEDIMENTO: INSERÇÃO DE IMPLANTE SUBDÉRMICO DE ETONOGESTREL 68 mg (IMPLANON NXT®)
@@ -738,7 +744,7 @@ async function gerarP6(){
  const [pg6]=await doc.copyPages(orig,[5]); doc.addPage(pg6);
  const F=await criarCampos(doc);
  pagina6(F,0,{incl:INCL.map((_,i)=>$("ii_"+i).checked),outras:val("iOutrasInd"),g:val("iG"),p:val("iP"),c:val("iC"),a:val("iA"),parto:val("iParto"),
-  dum:val("iDum"),teste:grp("iTeste"),retorno:val("iRetorno"),data:val("iData"),estab:val("iEstab")||val("estab"),validade:val("iValidade"),lote:val("iLote"),medico:val("medico"),crm:val("crm")});
+  dum:val("iDum"),teste:grp("iTeste"),retorno:val("iRetorno"),data:val("iData"),estab:val("iEstab"),validade:val("iValidade"),lote:val("iLote"),medico:val("medico"),crm:val("crm")});
  F.fim(); return await doc.save();
 }
 window.gerarPDF=gerarPDF; window.gerarP6=gerarP6;
@@ -786,12 +792,12 @@ $("rx").addEventListener("click",e=>{const b=e.target.closest("[data-rx]");if(!b
 function limparConsulta(){
  $("tabConsulta").querySelectorAll("input,textarea").forEach(e=>{if(e.type==="checkbox")e.checked=false;else e.value=""});
  $("tabConsulta").querySelectorAll("select").forEach(s=>s.selectedIndex=0);
- $("contatoBox").hidden=false;$("cabMsg").textContent="";$("repBox").open=false;perguntouRep="";render();}
+ $("contatoBox").hidden=false;$("ddd").closest("label").hidden=false;$("tel").closest("label").hidden=false;$("cabMsg").textContent="";$("repBox").open=false;perguntouRep="";render();}
 function limparInsercao(){
  $("tabInsercao").querySelectorAll("input").forEach(e=>{if(e.type==="checkbox")e.checked=false;else e.value=""});
  $("tabInsercao").querySelectorAll("select").forEach(s=>s.selectedIndex=0);
  $("iData").value=hojeISO();$("iAnest").value="2";
- $("iSemTeste").value="gravidez excluída por critérios clínicos (OMS)";renderI();}
+ $("iSemTeste").value="gravidez excluída por critérios clínicos (OMS)";$("iApoio").value="Preservativo ou abstinência por 21 dias";$("iEstab").value=val("estab");renderI();}
 // "Nova consulta": tudo, menos médico e unidade
 $("bNova").addEventListener("click",()=>{
  if(!window.confirm("Começar nova consulta? Os dados da paciente nas duas abas serão apagados (médico e unidade ficam)."))return;
@@ -803,7 +809,7 @@ $("limparTudo").addEventListener("click",()=>{
  if(!armado){b.classList.add("armed");b.textContent="Confirmar: apagar tudo";armado=setTimeout(()=>{b.classList.remove("armed");b.textContent="Limpar tudo";armado=null;},4000);return;}
  clearTimeout(armado);armado=null;b.classList.remove("armed");b.textContent="Limpar tudo";
  limparConsulta();limparInsercao();
- MCAMPOS.forEach(k=>$(k).value="");try{localStorage.removeItem(KEYMED);}catch(e){}
+ MCAMPOS.forEach(k=>$(k).value="");$("iEstab").value="";try{localStorage.removeItem(KEYMED);}catch(e){}
  $("selUni").value="";$("selMed").value="";resumoMed();abrirAba(false);msg("Tudo apagado, inclusive médico e unidade.");});
 
 // Enter passa para o próximo campo nos antecedentes obstétricos
@@ -817,6 +823,7 @@ const soDig=v=>String(v||"").replace(/\D/g,"");
 const KEYMED="implante-medico", MCAMPOS=["estab","cnes","medico","crm","ufcrm"];
 function salvarMed(){try{const o={};MCAMPOS.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEYMED,JSON.stringify(o));}catch(e){}}
 function aplicarMed(tipo,p){
+ if(tipo==="uni"&&(!val("iEstab")||val("iEstab")===val("estab")))$("iEstab").value=p.nome;
  if(tipo==="uni"){$("estab").value=p.nome;$("cnes").value=p.cnes;$("selUni").value=p.cnes;}
  else{$("medico").value=p.nome;$("crm").value=p.crm;$("ufcrm").value=p.uf;$("selMed").value=p.crm;}
  salvarMed();resumoMed();}
@@ -862,8 +869,12 @@ function checarMenor(){
 $("nasc").addEventListener("change",checarMenor);
 $("preencherCab").addEventListener("click",()=>setTimeout(checarMenor));
 
+$("estab").addEventListener("focus",()=>{$("estab").dataset.antes=val("estab");});
+$("estab").addEventListener("input",()=>{if(!val("iEstab")||val("iEstab")===$("estab").dataset.antes)$("iEstab").value=val("estab");$("estab").dataset.antes=val("estab");});
+
 // ================= INÍCIO =================
 $("iData").value=hojeISO();
+if(!val("iEstab"))$("iEstab").value=val("estab");
 render(); renderI();
 if(location.hash==="#insercao")abrirAba(true,false);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");
