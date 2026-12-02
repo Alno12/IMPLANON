@@ -2,6 +2,11 @@
 
 Horários de Brasília. A versão em uso aparece no topo do app.
 
+## 1.8.0 — 02/12/2026 16:12
+- Ao gerar, o PDF é salvo automaticamente na pasta de downloads e também aberto em nova aba.
+- Nome do arquivo: "IMPLANON - TERMO DE ESCLARECIMENTO - NOME DA PACIENTE - DD-MM-AAAA.pdf" e "IMPLANON - FICHA DE INSERCAO - NOME - DD-MM-AAAA.pdf" (sem acentos e com hífen na data, porque "/" não é permitido em nome de arquivo).
+- O título interno do PDF segue o mesmo nome.
+
 ## 1.7.0 — 02/12/2026 15:17
 - Lista de laboratórios do β-hCG (HEMOLAB, PRO ANALISE, BIOLAB, BIOCENTER, SÃO FRANCISCO, LAB NS FATIMA, LAB SAO PAULO, OUTROS com campo para digitar).
 - Método de apoio vem preenchido com "Preservativo ou abstinência por 21 dias" (editável).

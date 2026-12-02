@@ -400,7 +400,7 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 
 <script>
 // ================= VERSÃO =================
-const VERSAO="1.7.0", DATA_VERSAO="02/12/2026 15:17";
+const VERSAO="1.8.0", DATA_VERSAO="02/12/2026 16:12";
 document.getElementById("ver").textContent=`v${VERSAO} · ${DATA_VERSAO}`;
 document.getElementById("rodape").textContent=`Versão ${VERSAO}, publicada em ${DATA_VERSAO} (horário de Brasília). Médico e unidade ficam salvos neste navegador; os dados da paciente ficam só nesta janela e somem ao fechar.`;
 
@@ -706,7 +706,7 @@ function pagina6(F,pg,d){
  F.campo(pg,"medico",181,632,285,d.medico);
  F.campo(pg,"crm",117,646,52,d.crm);
 }
-async function gerarPDF(){
+async function gerarPDF(titulo){
  const doc=await carregarTermo(); const F=await criarCampos(doc);
  const hoje=hojeISO(), nome=val("nome");
  // pág. 4
@@ -736,22 +736,29 @@ async function gerarPDF(){
  F.campo(4,"representante",251,594,204,(val("repLegal")+(val("repLegal")&&val("repParent")?` (${val("repParent")})`:"")).toUpperCase(),{size:9});
  // pág. 6: só critérios e antecedentes; o resto em branco e editável
  pagina6(F,5,{incl:INCL.map((_,i)=>$("in_"+i).checked),outras:val("outrasInd"),g:val("g"),p:val("p"),c:val("c"),a:val("a"),parto:val("dataParto")});
- F.fim(); return await doc.save();
+ F.fim(); if(titulo)doc.setTitle(titulo.replace(/\.pdf$/,""),{showInWindowTitleBar:true}); return await doc.save();
 }
-async function gerarP6(){
+async function gerarP6(titulo){
  const orig=await carregarTermo();
  const doc=await PDFLib.PDFDocument.create();
  const [pg6]=await doc.copyPages(orig,[5]); doc.addPage(pg6);
  const F=await criarCampos(doc);
  pagina6(F,0,{incl:INCL.map((_,i)=>$("ii_"+i).checked),outras:val("iOutrasInd"),g:val("iG"),p:val("iP"),c:val("iC"),a:val("iA"),parto:val("iParto"),
   dum:val("iDum"),teste:grp("iTeste"),retorno:val("iRetorno"),data:val("iData"),estab:val("iEstab"),validade:val("iValidade"),lote:val("iLote"),medico:val("medico"),crm:val("crm")});
- F.fim(); return await doc.save();
+ F.fim(); if(titulo)doc.setTitle(titulo.replace(/\.pdf$/,""),{showInWindowTitleBar:true}); return await doc.save();
 }
 window.gerarPDF=gerarPDF; window.gerarP6=gerarP6;
+// nome do arquivo: "IMPLANON - TERMO DE ESCLARECIMENTO - NOME - DD-MM-AAAA" (a barra "/" não é permitida em nome de arquivo)
+function nomeArquivo(tipo,nome){
+ const d=new Date(),dd=String(d.getDate()).padStart(2,"0"),mm=String(d.getMonth()+1).padStart(2,"0");
+ const limpo=(nome||"SEM NOME").toUpperCase().replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim();
+ return `IMPLANON - ${tipo} - ${limpo} - ${dd}-${mm}-${d.getFullYear()}.pdf`.normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+// salva no computador (pasta de downloads) e abre em nova aba para imprimir
 function abrirPDF(bytes,nomeArq){
  const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
- const w=window.open(url,"_blank");
- if(!w){const a=document.createElement("a");a.href=url;a.download=nomeArq;a.click();}
+ const a=document.createElement("a");a.href=url;a.download=nomeArq;document.body.appendChild(a);a.click();a.remove();
+ window.open(url,"_blank");
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 
 // ================= RODAPÉ: gerar / copiar / nova consulta =================
@@ -780,8 +787,8 @@ $("bGerar").addEventListener("click",async()=>{
  }
  if(!confirmarFaltas(faltas)){msg("Geração cancelada.");return;}
  msg("Gerando...");
- try{if(naInsercao()){abrirPDF(await gerarP6(),"ficha-insercao.pdf");msg("Página 6 aberta em nova aba. Campos editáveis. Ctrl+P para imprimir.");}
-  else{abrirPDF(await gerarPDF(),"termo-implante.pdf");msg("Termo aberto em nova aba. Campos editáveis. Ctrl+P para imprimir.");}}
+ try{if(naInsercao()){const n=nomeArquivo("FICHA DE INSERCAO",val("iNome"));abrirPDF(await gerarP6(n),n);msg(`Salvo em Downloads como "${n}" e aberto em nova aba.`);}
+  else{const n=nomeArquivo("TERMO DE ESCLARECIMENTO",val("nome"));abrirPDF(await gerarPDF(n),n);msg(`Salvo em Downloads como "${n}" e aberto em nova aba.`);}}
  catch(err){msg("Não foi possível gerar o PDF: "+err.message);}
 });
 $("bCopiar").addEventListener("click",()=>{const el=naInsercao()?$("iNota"):$("nota");copiar(el.textContent,el,{set textContent(t){msg(t);}},"Nota copiada.");});
