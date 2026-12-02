@@ -14,14 +14,23 @@ Nenhum dado de paciente é enviado a servidor: tudo roda no navegador e some ao 
 - `termo.pdf` — termo em branco usado como base.
 - `pdf-lib.min.js` — biblioteca pdf-lib 1.17.1 (MIT), usada para preencher o PDF.
 
+## Versões
+
+Cada mudança atualiza `VERSAO` e `DATA_VERSAO` em `index.html`, o nome do cache em `sw.js` e o `CHANGELOG.md`.
+
+## Instalar como aplicativo
+
+- **Chrome (computador ou Android):** abrir o site e clicar no ícone de instalar na barra de endereço (ou menu ⋮ → Instalar app).
+- **iPhone (Safari):** botão Compartilhar → Adicionar à Tela de Início.
+
 ## Publicação no Netlify
 
 Add new site → Import an existing project → GitHub → este repositório. Build command e publish directory em branco (raiz). Cada push na branch `main` publica de novo.
 
 ## Pendências
 
-- [ ] Botão "Limpar tudo" que apaga as duas abas (consulta e inserção) de uma vez.
-- [ ] Bloco "Receita" com um botão de copiar em cada linha, para colar no sistema de atendimento:
+- [x] Botão "Limpar tudo" que apaga as duas abas (consulta e inserção) de uma vez.
+- [x] Bloco "Receita" com um botão de copiar em cada linha, para colar no sistema de atendimento:
   - `Implanon NXT® 68 mg (etonogestrel)`
   - `USO SUBDÉRMICO`
   - `Aplicar 01 implante contraceptivo subdérmico, em dose única, na face interna do braço, por profissional habilitado, conforme técnica recomendada pelo fabricante.`
