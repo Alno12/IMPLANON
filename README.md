@@ -39,9 +39,9 @@ Add new site → Import an existing project → GitHub → este repositório. Bu
   - reduzir espaçamentos, altura dos campos e padding das seções;
   - Elegibilidade: agrupar os "Item não confirmado" num único alerta (lista curta) em vez de um bloco por item;
   - aproveitar melhor a largura (mais campos por linha no computador).
-- [ ] Campo "Colar cabeçalho do prontuário" já aberto ao carregar a página.
-- [ ] Comorbidades: trocar a opção "Nenhuma" por "Nega" (na tela e na nota).
-- [ ] Representante legal: campo de parentesco (ex.: mãe, pai, avó, tutor), impresso entre parênteses ao lado do nome no termo — ex.: "GIOVANA SIQUEIRA (MÃE)".
+- [x] Campo "Colar cabeçalho do prontuário" já aberto ao carregar a página.
+- [x] Comorbidades: trocar a opção "Nenhuma" por "Nega" (na tela e na nota).
+- [x] Representante legal: campo de parentesco (ex.: mãe, pai, avó, tutor), impresso entre parênteses ao lado do nome no termo — ex.: "GIOVANA SIQUEIRA (MÃE)".
 - [ ] Adolescentes (< 18 anos) — aguardando posição da Secretaria sobre assinatura do responsável:
   - calcular idade pela data de nascimento;
   - seção extra: acompanhante (nome, parentesco), avaliação de capacidade para consentir, idade do parceiro, triagem de violência, sorologias e vacinas (HPV, hepatite B) oferecidas;

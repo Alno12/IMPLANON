@@ -76,6 +76,10 @@ button.danger.armed{background:var(--bad);color:var(--card)}
 .rxline{display:flex;gap:10px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
 .rxline span{flex:1;min-width:0;font-size:.88rem}
 .rxline button{flex:none;font-size:.75rem;padding:5px 10px}
+.medbar{gap:6px}
+.medbar .row{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+#detMed summary{cursor:pointer;font-size:.8rem;color:var(--muted)}
+#detMed summary b{color:var(--fg)}
 details.paste{border:1px dashed var(--accent);border-radius:10px;background:var(--card);padding:8px 14px}
 details.paste summary{cursor:pointer;font-weight:600;color:var(--accent)}
 details.paste[open]{display:flex;flex-direction:column;gap:10px}
@@ -97,12 +101,28 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 </header>
 
 <main class="pad">
+<section class="medbar" id="medBar">
+<div class="row">
+<label class="f">Unidade<select id="selUni"></select></label>
+<label class="f">Médico<select id="selMed"></select></label>
+</div>
+<details id="detMed"><summary id="resumoMed"></summary>
+<div class="row" style="margin-top:8px">
+<label class="f span2">Estabelecimento<input id="estab" data-keep></label>
+<label class="f">CNES<input id="cnes" inputmode="numeric" maxlength="7" data-keep></label>
+<label class="f span2">Nome do médico<input id="medico" data-keep></label>
+<label class="f">CRM<input id="crm" inputmode="numeric" data-keep></label>
+<label class="f">UF CRM<input id="ufcrm" maxlength="2" style="text-transform:uppercase" data-keep></label>
+</div>
+</details>
+<div class="alerts" id="medMsg"></div>
+</section>
 
 <!-- ================= CONSULTA ================= -->
 <div class="grid" id="tabConsulta">
 <div class="col">
 
-<details class="paste" id="pasteBox">
+<details class="paste" id="pasteBox" open>
 <summary>Colar cabeçalho do prontuário</summary>
 <textarea id="cabecalho" rows="6" placeholder="Cole aqui o bloco de dados do usuário (Usuário Serviço, Endereço, Telefone, Data de nascimento...)"></textarea>
 <div class="btns"><button type="button" id="preencherCab">Preencher campos</button><span class="hint" id="cabMsg" aria-live="polite"></span></div>
@@ -115,7 +135,11 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <label class="f">Data de nascimento<input id="nasc" type="date"></label>
 </div>
 <span class="age" id="idade" hidden></span>
-<label class="f">Representante legal (se houver)<input id="repLegal" placeholder="Nome do representante legal"></label>
+<div class="row">
+<label class="f span2">Representante legal (se houver)<input id="repLegal" placeholder="Nome do representante legal"></label>
+<label class="f">Parentesco<input id="repParent" list="parentList" placeholder="Ex.: mãe">
+<datalist id="parentList"><option value="Mãe"></option><option value="Pai"></option><option value="Avó"></option><option value="Avô"></option><option value="Tia"></option><option value="Tio"></option><option value="Irmã"></option><option value="Irmão"></option><option value="Tutor(a)"></option><option value="Curador(a)"></option></datalist></label>
+</div>
 <label class="f">Contato para busca ativa
 <select id="autoriza"><option value="sim">Autoriza contato</option><option value="nao">Não autoriza contato</option></select></label>
 <div class="row" id="contatoBox">
@@ -304,16 +328,13 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <label class="f">Lote<input id="iLote"></label>
 <label class="f">Validade<input id="iValidade" type="date"></label>
 </div>
-<label class="f">Estabelecimento de inserção<input id="iEstab"></label>
+<label class="f">Estabelecimento de inserção<input id="iEstab" placeholder="Vazio = unidade escolhida no topo"></label>
 <div class="row">
 <label class="f">Retorno agendado<input id="iRetorno" type="date" data-hoje></label>
 <label class="f">Retirada/troca em
 <select id="iAnos"><option value="5">5 anos</option><option value="3">3 anos</option></select></label>
 </div>
-<div class="row">
-<label class="f span2">Médico<input id="iMedico" value="ALNO POIARES VIEIRA"></label>
-<label class="f">CRM<input id="iCrm" value="49410"></label>
-</div>
+<p class="hint">Médico e CRM vêm da barra "Unidade / Médico" no topo.</p>
 </section>
 </div>
 
@@ -340,9 +361,9 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 
 <script>
 // ================= VERSÃO =================
-const VERSAO="1.3.0", DATA_VERSAO="02/12/2026 11:05";
+const VERSAO="1.4.0", DATA_VERSAO="02/12/2026 13:18";
 document.getElementById("ver").textContent=`v${VERSAO} · ${DATA_VERSAO}`;
-document.getElementById("rodape").textContent=`Versão ${VERSAO}, publicada em ${DATA_VERSAO} (horário de Brasília). Os dados digitados ficam só nesta janela e somem ao fechar.`;
+document.getElementById("rodape").textContent=`Versão ${VERSAO}, publicada em ${DATA_VERSAO} (horário de Brasília). Médico e unidade ficam salvos neste navegador; os dados da paciente ficam só nesta janela e somem ao fechar.`;
 
 // ================= DADOS FIXOS =================
 const CHECKS=[
@@ -355,10 +376,12 @@ const CHECKS=[
 ["inter","Medicamentos em uso avaliados quanto a interações"],
 ["orient","Orientações sobre sangramento irregular, efeitos adversos e IST realizadas"]];
 const INDUTORES=/carbamazep|fenito[ií]n|fenobarb|primidon|topiramat|oxcarbaz|rifamp|rifabut|efavirenz|nevirapin|ritonavir|erva.de.s[aã]o.jo[aã]o|hip[eé]rico|griseofulv|bosentan/i;
-const COMORB=["Nenhuma","Hipertensão arterial","Diabetes mellitus","Hipotireoidismo","Obesidade","Enxaqueca","Epilepsia","Depressão/ansiedade","Tabagismo","Dislipidemia","HIV","Antecedente de trombose (TVP/TEP)","Lúpus (LES)","Cirurgia bariátrica"];
+const COMORB=["Nega","Hipertensão arterial","Diabetes mellitus","Hipotireoidismo","Obesidade","Enxaqueca","Epilepsia","Depressão/ansiedade","Tabagismo","Dislipidemia","HIV","Antecedente de trombose (TVP/TEP)","Lúpus (LES)","Cirurgia bariátrica"];
 const INCL=["Atendida pelo consultório na rua","Adolescente em situação de maior vulnerabilidade social","Em situação de rua","Vivendo com HIV/Aids","Uso prejudicial de álcool e outras drogas","Transtorno mental de difícil manejo","Doença crônica grave (diabetes, hipertensão)","Sífilis, hepatites","Grande multípara (> 5 gestações)","Outras indicações"];
 const RECEITA=["Implanon NXT® 68 mg (etonogestrel)","USO SUBDÉRMICO","Aplicar 01 implante contraceptivo subdérmico, em dose única, na face interna do braço, por profissional habilitado, conforme técnica recomendada pelo fabricante."];
-const MEDICO="ALNO POIARES VIEIRA", CRM="49410";
+// Cadastro (mesmo do app de LME). Dados do médico sempre amarrados: nome, CRM e UF do MESMO médico.
+const UNIDADES=[{nome:"USF Jardim Zeballos",cnes:"7826117",cidade:"Guaíra - PR"},{nome:"USF Vila Alta",cnes:"2783576",cidade:"Guaíra - PR"}];
+const MEDICOS=[{nome:"ALNO POIARES VIEIRA",crm:"49410",uf:"PR"},{nome:"PATRICIA RODRIGUES MELO",crm:"49411",uf:"PR"}];
 
 const $=id=>document.getElementById(id);
 const val=id=>$(id).value.trim();
@@ -502,11 +525,11 @@ function render(){
  // comorbidades e interações
  const meds=val("meds"), ind=meds.match(INDUTORES);
  const cmSel=COMORB.filter((_,i)=>i&&$("cm_"+i).checked);
- const comorbTxt=[...cmSel,val("comorb")].filter(Boolean).join(", ")||($("cm_0").checked?"nenhuma":"");
+ const comorbTxt=[...cmSel,val("comorb")].filter(Boolean).join(", ")||($("cm_0").checked?"nega":"");
  if($("cm_11").checked) add("warn","Antecedente de trombose: implante é categoria 2 no MEC/OMS. Registre a avaliação.");
  if($("cm_12").checked) add("warn","Lúpus: com anticorpos antifosfolípides positivos é categoria 3. Verifique.");
  if($("cm_6").checked&&!ind) add("warn","Epilepsia: confira se o anticonvulsivante é indutor enzimático e liste-o em medicamentos.");
- if(!comorbTxt) add("warn","Comorbidades não preenchidas. Marque \"Nenhuma\" se negar.");
+ if(!comorbTxt) add("warn","Comorbidades não preenchidas. Marque \"Nega\" se não houver.");
  if(ind) add("bad",`Possível indutor enzimático (${ind[0]}): eficácia do implante reduzida. Reavalie o método.`);
  const naoConf=CHECKS.filter(([k])=>!ck(k)&&!(k==="grav"&&!gravTxt)).map(([,t])=>t.replace(/^Sem /,"").replace(/^./,c=>c.toUpperCase()));
  if(naoConf.length) add("bad",naoConf.length===CHECKS.length-(gravTxt?0:1)?"Contraindicações não avaliadas. Marque \"Sem contraindicações\" ou revise item a item.":`Contraindicações não confirmadas: ${naoConf.join("; ")}.`);
@@ -585,7 +608,7 @@ DUM: ${val("iDum")?br(val("iDum")):"não recorda"}.
 Teste de gravidez: ${teste}.
 TCLE e termo de busca ativa assinados.
 
-PROCEDIMENTO (${br(val("iData"))}, ${val("iEstab")||"__"}):
+PROCEDIMENTO (${br(val("iData"))}, ${val("iEstab")||val("estab")||"__"}):
 Paciente em decúbito dorsal, braço ${val("iBraco")} ${val("iNaoDom")==="sim"?"(não dominante)":"(dominante)"} em abdução e rotação externa. Marcado o local de inserção na face interna do braço, sobre o músculo tríceps, cerca de 8-10 cm acima do epicôndilo medial e 3-5 cm posterior ao sulco bicipital. Antissepsia, anestesia local com lidocaína 2% ${val("iAnest")||"__"} mL. Inserção subdérmica com aplicador próprio, sem intercorrências técnicas. ${val("iPalp")==="sim"?"Implante palpado pelo médico e pela paciente após a inserção.":"IMPLANTE NÃO PALPÁVEL após a inserção."} Curativo e enfaixamento compressivo.
 Intercorrências: ${val("iInterc")||"nenhuma"}.
 
@@ -594,7 +617,7 @@ DADOS DO IMPLANTE: lote ${val("iLote")||"__"}, validade ${val("iValidade")?br(va
 ORIENTAÇÕES: retirar a faixa compressiva em 24 h e o curativo em 3 a 5 dias; manter o local limpo e seco; retornar se houver dor intensa, sinais de infecção, saída do implante ou se ele deixar de ser palpável. ${val("iApoio")==="sim"?"Usar preservativo ou abstinência por 7 dias.":"Sem necessidade de método de apoio."} Esperadas alterações do padrão de sangramento. O implante não protege contra ISTs. Retirada ou troca prevista até ${retirada?br(retirada):"__"} (${anos} anos).
 Retorno agendado: ${val("iRetorno")?br(val("iRetorno")):"__"}.
 
-${val("iMedico")} - CRM ${val("iCrm")}`;
+${val("medico")||"__"} - CRM ${val("crm")||"__"}${val("ufcrm")?"-"+val("ufcrm").toUpperCase():""}`;
 }
 $("tabInsercao").addEventListener("input",renderI);$("tabInsercao").addEventListener("change",renderI);
 
@@ -648,6 +671,8 @@ async function gerarPDF(){
  // pág. 4
  F.campo(3,"nome_usuaria",223,276,278,nome);
  F.datas(3,"data_usuaria",125,235,331,"____/______/_____.",hoje);
+ F.campo(3,"nome_medico",239,538,270,val("medico"));
+ F.campo(3,"crm_medico",121,566,110,val("crm")+(val("crm")&&val("ufcrm")?"-"+val("ufcrm").toUpperCase():""));
  F.datas(3,"data_medico",125,242,690,"____/______/______.",hoje);
  // pág. 5
  F.campo(4,"eu_nome",122,166,388,nome);
@@ -667,7 +692,7 @@ async function gerarPDF(){
  F.datas(4,"data_busca",125,239,511,"____/____/________",hoje);
  F.campo(4,"nome_forma",272,525,212,nome.toUpperCase(),{size:9});
  F.datas(4,"nascimento",180,287,538,"____/____/_______",val("nasc"));
- F.campo(4,"representante",251,594,204,val("repLegal").toUpperCase(),{size:9});
+ F.campo(4,"representante",251,594,204,(val("repLegal")+(val("repLegal")&&val("repParent")?` (${val("repParent")})`:"")).toUpperCase(),{size:9});
  // pág. 6: só critérios e antecedentes; o resto em branco e editável
  pagina6(F,5,{incl:INCL.map((_,i)=>$("in_"+i).checked),outras:val("outrasInd"),g:val("g"),p:val("p"),c:val("c"),a:val("a"),parto:val("dataParto")});
  F.fim(); return await doc.save();
@@ -678,7 +703,7 @@ async function gerarP6(){
  const [pg6]=await doc.copyPages(orig,[5]); doc.addPage(pg6);
  const F=await criarCampos(doc);
  pagina6(F,0,{incl:INCL.map((_,i)=>$("ii_"+i).checked),outras:val("iOutrasInd"),g:val("iG"),p:val("iP"),c:val("iC"),a:val("iA"),parto:val("iParto"),
-  dum:val("iDum"),teste:val("iTeste"),retorno:val("iRetorno"),data:val("iData"),estab:val("iEstab"),validade:val("iValidade"),lote:val("iLote"),medico:val("iMedico"),crm:val("iCrm")});
+  dum:val("iDum"),teste:val("iTeste"),retorno:val("iRetorno"),data:val("iData"),estab:val("iEstab")||val("estab"),validade:val("iValidade"),lote:val("iLote"),medico:val("medico"),crm:val("crm")});
  F.fim(); return await doc.save();
 }
 window.gerarPDF=gerarPDF; window.gerarP6=gerarP6;
@@ -691,7 +716,9 @@ function abrirPDF(bytes,nomeArq){
 // validação antes do termo: primeiro clique avisa, segundo gera mesmo assim
 let forcarTermo=false;
 $("gerar").addEventListener("click",async()=>{
+ const errMed=conferirMedico(); if(errMed){$("pdfMsg").innerHTML=`<div class="alert bad"><span>${errMed}</span></div>`;return;}
  const faltas=[];
+ if(!val("medico"))faltas.push("médico (barra do topo)");
  if(!val("nome"))faltas.push("nome da paciente");
  if(!val("nasc"))faltas.push("data de nascimento");
  if(val("autoriza")==="sim"&&!val("tel")&&!val("email")&&!$("porCorreio").checked&&!$("porVisita").checked&&!val("outroContato"))faltas.push("ao menos uma forma de contato");
@@ -708,6 +735,7 @@ $("gerar").addEventListener("click",async()=>{
 });
 $("tabConsulta").addEventListener("input",()=>{if(forcarTermo){forcarTermo=false;$("gerar").textContent="Gerar termo (PDF)";}});
 $("iGerar").addEventListener("click",async()=>{
+ const errMed=conferirMedico(); if(errMed){$("iMsg").textContent=errMed;return;}
  $("iMsg").textContent="Gerando...";
  try{abrirPDF(await gerarP6(),"ficha-insercao.pdf");$("iMsg").textContent="Página 6 aberta em nova aba. Os campos podem ser editados. Use Ctrl+P para imprimir.";}
  catch(err){$("iMsg").textContent="Não foi possível gerar o PDF: "+err.message;}
@@ -728,7 +756,7 @@ function limparConsulta(){
 function limparInsercao(){
  $("tabInsercao").querySelectorAll("input").forEach(e=>{if(e.type==="checkbox")e.checked=false;else e.value=""});
  $("tabInsercao").querySelectorAll("select").forEach(s=>s.selectedIndex=0);
- $("iData").value=hojeISO();$("iMedico").value=MEDICO;$("iCrm").value=CRM;$("iAnest").value="2";
+ $("iData").value=hojeISO();$("iAnest").value="2";
  $("iSemTeste").value="gravidez excluída por critérios clínicos (OMS)";$("iMsg").textContent="";renderI();}
 $("limpar").addEventListener("click",limparConsulta);
 $("iLimpar").addEventListener("click",limparInsercao);
@@ -742,6 +770,47 @@ $("limparTudo").addEventListener("click",()=>{
 // Enter passa para o próximo campo nos antecedentes obstétricos
 [["g","p","c","a","dataParto"],["iG","iP","iC","iA","iParto"]].forEach(seq=>seq.forEach((id,i)=>{
  if(i<seq.length-1)$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$(seq[i+1]).focus();$(seq[i+1]).select?.();}});}));
+
+
+// ================= MÉDICO E UNIDADE (regras iguais às do app de LME) =================
+const norm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/\s+/g," ").trim();
+const soDig=v=>String(v||"").replace(/\D/g,"");
+const KEYMED="implante-medico", MCAMPOS=["estab","cnes","medico","crm","ufcrm"];
+function salvarMed(){try{const o={};MCAMPOS.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEYMED,JSON.stringify(o));}catch(e){}}
+function aplicarMed(tipo,p){
+ if(tipo==="uni"){$("estab").value=p.nome;$("cnes").value=p.cnes;$("selUni").value=p.cnes;}
+ else{$("medico").value=p.nome;$("crm").value=p.crm;$("ufcrm").value=p.uf;$("selMed").value=p.crm;}
+ salvarMed();resumoMed();}
+function montarSel(id,list,tipo){const sel=$(id);sel.textContent="";
+ const op=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o);};
+ op("","— escolher —");list.forEach(p=>op(tipo==="uni"?p.cnes:p.crm,p.nome));op("outro","Outro (digitar)");
+ sel.onchange=()=>{const p=list.find(x=>(tipo==="uni"?x.cnes:x.crm)===sel.value);
+  if(p)aplicarMed(tipo,p);else if(sel.value==="outro"){$("detMed").open=true;(tipo==="uni"?$("estab"):$("medico")).focus();}
+  resumoMed();render();renderI();};
+ const cur=tipo==="uni"?$("cnes").value:$("crm").value;sel.value=list.some(p=>(tipo==="uni"?p.cnes:p.crm)===cur)?cur:(cur?"outro":"");}
+function resumoMed(){
+ const p=[val("estab")&&`<b>${val("estab")}</b>`,val("cnes")&&`CNES ${val("cnes")}`,val("medico")&&`<b>${val("medico")}</b>`,val("crm")&&`CRM ${val("crm")}${val("ufcrm")?"-"+val("ufcrm").toUpperCase():""}`].filter(Boolean);
+ $("resumoMed").innerHTML=(p.length?p.join(" · "):"Escolha a unidade e o médico")+" — editar";
+ const erro=conferirMedico();
+ $("medMsg").innerHTML=erro?`<div class="alert bad"><span>${erro}</span></div>`:(!val("medico")?`<div class="alert warn"><span>Escolha o médico: o nome e o CRM saem no termo e na ficha.</span></div>`:"");}
+// nome, CRM e UF sempre do MESMO médico; CRM de um cadastrado com nome de outro bloqueia o PDF
+function conferirMedico(){
+ const p=MEDICOS.find(m=>norm(m.nome)===norm(val("medico")));
+ if(p){if(val("crm")!==p.crm||val("ufcrm").toUpperCase()!==p.uf){$("crm").value=p.crm;$("ufcrm").value=p.uf;salvarMed();}return"";}
+ const dono=MEDICOS.find(m=>soDig(m.crm)&&soDig(m.crm)===soDig(val("crm")));
+ if(dono)return`Dados do médico não conferem: o nome é "${val("medico")||"(vazio)"}", mas o CRM é de ${dono.nome}. Escolha o médico novamente.`;
+ return"";}
+$("medico").addEventListener("change",()=>{
+ const p=MEDICOS.find(m=>norm(m.nome)===norm(val("medico")));
+ if(p)aplicarMed("med",p);
+ else{if(MEDICOS.some(m=>soDig(m.crm)===soDig(val("crm")))){$("crm").value="";$("ufcrm").value="";}
+  $("selMed").value=val("medico")?"outro":"";salvarMed();}
+ resumoMed();});
+$("estab").addEventListener("change",()=>{const p=UNIDADES.find(u=>norm(u.nome)===norm(val("estab")));if(p)aplicarMed("uni",p);else $("selUni").value=val("estab")?"outro":"";});
+$("medBar").addEventListener("input",e=>{if(e.target.hasAttribute("data-keep"))salvarMed();resumoMed();renderI();});
+try{const o=JSON.parse(localStorage.getItem(KEYMED)||"{}");MCAMPOS.forEach(k=>{if(o[k]!=null)$(k).value=o[k];});}catch(e){}
+montarSel("selUni",UNIDADES,"uni");montarSel("selMed",MEDICOS,"med");conferirMedico();resumoMed();
+if(!val("medico")||!val("estab"))$("detMed").open=false;
 
 // ================= INÍCIO =================
 $("iData").value=hojeISO();

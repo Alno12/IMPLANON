@@ -2,6 +2,16 @@
 
 Horários de Brasília. A versão em uso aparece no topo do app.
 
+## 1.4.0 — 02/12/2026 13:18
+- Barra "Unidade / Médico" no topo (mesmas regras do app de LME): USF Jardim Zeballos e USF Vila Alta; Dr. Alno e Dra. Patricia, ou "Outro (digitar)".
+  - Nome, CRM e UF sempre do mesmo médico; CRM de um médico cadastrado com o nome de outro bloqueia o PDF.
+  - Médico e unidade ficam salvos no navegador (nenhum dado de paciente é salvo).
+- Termo em branco novo (sem nome/CRM impressos): nome e CRM do médico escolhido saem na pág. 4 e na pág. 6.
+- Estabelecimento da pág. 6 e da nota de procedimento vem da unidade escolhida (pode ser trocado na aba Inserção).
+- Campo "Colar cabeçalho do prontuário" já aberto.
+- Comorbidades: "Nenhuma" virou "Nega".
+- Parentesco do representante legal, impresso entre parênteses ao lado do nome (pág. 5).
+
 ## 1.3.0 — 02/12/2026 11:05
 - Colar cabeçalho não preenche mais telefone nem representante legal (preenchimento manual).
 - Enter passa para o próximo campo nos antecedentes obstétricos (G → PN → C → A → data do parto), nas duas abas.
