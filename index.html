@@ -87,9 +87,21 @@ button.danger.armed{background:var(--bad);color:var(--card)}
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .grp>span{font-weight:500;font-size:.78rem;color:var(--muted)}
 .opts2{display:flex;flex-wrap:wrap;gap:0 16px}
-details.paste{border:1px dashed var(--accent);border-radius:10px;background:var(--card);padding:8px 14px}
+.pasteRow{display:flex;gap:8px;align-items:stretch}
+.pasteRow textarea{min-height:0;flex:1;font-size:.8rem}
+.row.idA{grid-template-columns:minmax(0,1fr) 11.5em}
+.row.idB{grid-template-columns:minmax(0,1.3fr) 4.5em minmax(0,1fr)}
+.row.idC{grid-template-columns:auto minmax(0,1fr)}
+@media (max-width:480px){.row.idA,.row.idC{grid-template-columns:minmax(0,1fr)}}
+.row.ago{grid-template-columns:repeat(4,minmax(3.2em,4.5em)) minmax(9.5em,1fr)}
+@media (max-width:420px){.row.ago{grid-template-columns:repeat(4,minmax(0,1fr))}.row.ago>label:last-child{grid-column:1/-1}}
+details.mini summary{cursor:pointer;font-size:.8rem;font-weight:600;color:var(--accent)}
+#comorbBox{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#comorbBox .chk{align-items:center;font-size:.84rem;padding:2px 0}
+label.f .age{display:inline;margin-left:6px;padding:0 7px;font-size:.7rem;line-height:1}
+details.paste{border:1px dashed var(--accent);border-radius:10px;background:var(--card);padding:6px 12px}
 details.paste summary{cursor:pointer;font-weight:600;color:var(--accent)}
-details.paste[open]{display:flex;flex-direction:column;gap:10px}
+details.paste[open]{display:flex;flex-direction:column;gap:6px}
 footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);font-size:.75rem}
 </style>
 <script src="pdf-lib.min.js"></script>
@@ -131,34 +143,40 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 
 <details class="paste" id="pasteBox" open>
 <summary>Colar cabeçalho do prontuário</summary>
-<textarea id="cabecalho" rows="6" placeholder="Cole aqui o bloco de dados do usuário (Usuário Serviço, Endereço, Telefone, Data de nascimento...)"></textarea>
-<div class="btns"><button type="button" id="preencherCab">Preencher campos</button><span class="hint" id="cabMsg" aria-live="polite"></span></div>
+<div class="pasteRow"><textarea id="cabecalho" rows="2" placeholder="Cole aqui o bloco de dados do usuário (Usuário Serviço, Endereço, Data de nascimento...)"></textarea>
+<button type="button" id="preencherCab">Preencher</button></div>
+<span class="hint" id="cabMsg" aria-live="polite"></span>
 </details>
 
 <section>
 <h2>Identificação e contato</h2>
-<div class="row">
-<label class="f span2">Nome completo<input id="nome" autocomplete="off"></label>
-<label class="f">Data de nascimento<input id="nasc" type="date"></label>
+<div class="row idA">
+<label class="f">Nome completo<input id="nome" autocomplete="off"></label>
+<label class="f"><span>Nascimento<span class="age" id="idade" hidden></span></span><input id="nasc" type="date"></label>
 </div>
-<span class="age" id="idade" hidden></span>
-<div class="row">
-<label class="f span2">Representante legal (se houver)<input id="repLegal" placeholder="Nome do representante legal"></label>
+<details id="repBox" class="mini"><summary>Representante legal</summary>
+<div class="row idA" style="margin-top:6px">
+<label class="f">Nome do representante legal<input id="repLegal"></label>
 <label class="f">Parentesco<input id="repParent" list="parentList" placeholder="Ex.: mãe">
 <datalist id="parentList"><option value="Mãe"></option><option value="Pai"></option><option value="Avó"></option><option value="Avô"></option><option value="Tia"></option><option value="Tio"></option><option value="Irmã"></option><option value="Irmão"></option><option value="Tutor(a)"></option><option value="Curador(a)"></option></datalist></label>
 </div>
-<label class="f">Contato para busca ativa
-<select id="autoriza"><option value="sim">Autoriza contato</option><option value="nao">Não autoriza contato</option></select></label>
-<div class="row" id="contatoBox">
+</details>
+<div class="row idB">
+<label class="f">Busca ativa
+<select id="autoriza"><option value="sim">Autoriza contato</option><option value="nao">Não autoriza</option></select></label>
 <label class="f">DDD<input id="ddd" inputmode="numeric" maxlength="3"></label>
 <label class="f">Telefone<input id="tel" inputmode="tel"></label>
-<label class="f span2">E-mail<input id="email" type="email"></label>
-<label class="f full">Endereço<input id="end"></label>
-<div class="opts full">
+</div>
+<div id="contatoBox" class="col" style="gap:8px">
+<label class="f">Endereço<input id="end"></label>
+<div class="row" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+<label class="f">E-mail<input id="email" type="email"></label>
+<label class="f">Outro meio de contato<input id="outroContato"></label>
+</div>
+<div class="opts2">
 <label class="chk"><input type="checkbox" id="porCorreio"><span>Contato por correio</span></label>
 <label class="chk"><input type="checkbox" id="porVisita"><span>Visita domiciliar</span></label>
 </div>
-<label class="f full">Outro meio de contato<input id="outroContato"></label>
 </div>
 </section>
 
@@ -169,8 +187,8 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <label class="f">PN<input id="p" type="number" min="0" inputmode="numeric"></label>
 <label class="f">C<input id="c" type="number" min="0" inputmode="numeric"></label>
 <label class="f">A<input id="a" type="number" min="0" inputmode="numeric"></label>
+<label class="f">Último parto/aborto<input id="dataParto" type="date"></label>
 </div>
-<label class="f">Data do último parto/aborto<input id="dataParto" type="date"></label>
 </section>
 
 <section>
@@ -178,8 +196,10 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <h3>Comorbidades</h3>
 <div class="opts" id="comorbBox"></div>
 <label class="f">Outras comorbidades<input id="comorb" placeholder="Texto livre"></label>
+<div class="row" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
 <label class="f">Alergias medicamentosas<input id="alergias" placeholder="Vazio = nega"></label>
 <label class="f">Medicamentos em uso<input id="meds" placeholder="Vazio = nega"></label>
+</div>
 </section>
 
 <section>
@@ -201,12 +221,12 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 </div>
 <div class="row">
 <label class="f">DUM<input id="dum" type="date" data-hoje></label>
-<label class="f">Situação atual
+<label class="f">Está menstruando?
 <select id="ciclo">
 <option value=""></option>
-<option value="menstrua">Menstruando</option>
-<option value="lact">Amenorreia da lactação</option>
-<option value="amen">Amenorreia em uso de método</option>
+<option value="menstrua">Sim</option>
+<option value="lact">Não, está amamentando</option>
+<option value="amen">Não, pelo método atual</option>
 </select></label>
 </div>
 <h3 id="cicloTit">Características do ciclo</h3>
@@ -282,8 +302,8 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <label class="f">PN<input id="iP" type="number" min="0" inputmode="numeric"></label>
 <label class="f">C<input id="iC" type="number" min="0" inputmode="numeric"></label>
 <label class="f">A<input id="iA" type="number" min="0" inputmode="numeric"></label>
+<label class="f">Último parto/aborto<input id="iParto" type="date"></label>
 </div>
-<label class="f">Data do último parto/aborto<input id="iParto" type="date"></label>
 <h3>Critérios de inclusão</h3>
 <div class="list" id="iInclBox"></div>
 <label class="f">Outras indicações<input id="iOutrasInd"></label>
@@ -375,7 +395,7 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 
 <script>
 // ================= VERSÃO =================
-const VERSAO="1.5.0", DATA_VERSAO="02/12/2026 14:31";
+const VERSAO="1.6.0", DATA_VERSAO="02/12/2026 14:58";
 document.getElementById("ver").textContent=`v${VERSAO} · ${DATA_VERSAO}`;
 document.getElementById("rodape").textContent=`Versão ${VERSAO}, publicada em ${DATA_VERSAO} (horário de Brasília). Médico e unidade ficam salvos neste navegador; os dados da paciente ficam só nesta janela e somem ao fechar.`;
 
@@ -390,7 +410,7 @@ const CHECKS=[
 ["inter","Medicamentos em uso avaliados quanto a interações"],
 ["orient","Orientações sobre sangramento irregular, efeitos adversos e IST realizadas"]];
 const INDUTORES=/carbamazep|fenito[ií]n|fenobarb|primidon|topiramat|oxcarbaz|rifamp|rifabut|efavirenz|nevirapin|ritonavir|erva.de.s[aã]o.jo[aã]o|hip[eé]rico|griseofulv|bosentan/i;
-const COMORB=["Nega","Hipertensão arterial","Diabetes mellitus","Hipotireoidismo","Obesidade","Enxaqueca","Epilepsia","Depressão/ansiedade","Tabagismo","Dislipidemia","HIV","Antecedente de trombose (TVP/TEP)","Lúpus (LES)","Cirurgia bariátrica"];
+const COMORB=["Nega","Hipertensão arterial","Diabetes mellitus","Hipotireoidismo","Obesidade","Enxaqueca","Epilepsia","Depressão/ansiedade","Tabagismo","Dislipidemia","HIV","Trombose prévia (TVP/TEP)","Lúpus (LES)","Cirurgia bariátrica"];
 const INCL=["Atendida pelo consultório na rua","Adolescente em situação de maior vulnerabilidade social","Em situação de rua","Vivendo com HIV/Aids","Uso prejudicial de álcool e outras drogas","Transtorno mental de difícil manejo","Doença crônica grave (diabetes, hipertensão)","Sífilis, hepatites","Grande multípara (> 5 gestações)","Outras indicações"];
 const RECEITA=["Implanon NXT® 68 mg (etonogestrel)","USO SUBDÉRMICO","Aplicar 01 implante contraceptivo subdérmico, em dose única, na face interna do braço, por profissional habilitado, conforme técnica recomendada pelo fabricante."];
 // Cadastro (mesmo do app de LME). Dados do médico sempre amarrados: nome, CRM e UF do MESMO médico.
@@ -766,7 +786,7 @@ $("rx").addEventListener("click",e=>{const b=e.target.closest("[data-rx]");if(!b
 function limparConsulta(){
  $("tabConsulta").querySelectorAll("input,textarea").forEach(e=>{if(e.type==="checkbox")e.checked=false;else e.value=""});
  $("tabConsulta").querySelectorAll("select").forEach(s=>s.selectedIndex=0);
- $("contatoBox").hidden=false;$("cabMsg").textContent="";render();}
+ $("contatoBox").hidden=false;$("cabMsg").textContent="";$("repBox").open=false;perguntouRep="";render();}
 function limparInsercao(){
  $("tabInsercao").querySelectorAll("input").forEach(e=>{if(e.type==="checkbox")e.checked=false;else e.value=""});
  $("tabInsercao").querySelectorAll("select").forEach(s=>s.selectedIndex=0);
@@ -830,6 +850,17 @@ $("medBar").addEventListener("input",e=>{if(e.target.hasAttribute("data-keep"))s
 try{const o=JSON.parse(localStorage.getItem(KEYMED)||"{}");MCAMPOS.forEach(k=>{if(o[k]!=null)$(k).value=o[k];});}catch(e){}
 montarSel("selUni",UNIDADES,"uni");montarSel("selMed",MEDICOS,"med");conferirMedico();resumoMed();
 if(!val("medico")||!val("estab"))$("detMed").open=false;
+
+// menor de idade: pergunta se inclui representante legal
+let perguntouRep="";
+function checarMenor(){
+ const id=idadeAnos(val("nasc"));
+ if(id!=null&&id<18&&!val("repLegal")&&perguntouRep!==val("nasc")){
+  perguntouRep=val("nasc");
+  setTimeout(()=>{if(window.confirm(`Paciente com ${id} anos (menor de idade). Incluir representante legal?`)){$("repBox").open=true;$("repLegal").focus();}},50);}
+ if(val("repLegal"))$("repBox").open=true;}
+$("nasc").addEventListener("change",checarMenor);
+$("preencherCab").addEventListener("click",()=>setTimeout(checarMenor));
 
 // ================= INÍCIO =================
 $("iData").value=hojeISO();

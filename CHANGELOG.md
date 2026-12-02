@@ -2,6 +2,14 @@
 
 Horários de Brasília. A versão em uso aparece no topo do app.
 
+## 1.6.0 — 02/12/2026 14:58
+- "Colar cabeçalho" reduzido a duas linhas, com o botão "Preencher" ao lado.
+- Representante legal recolhido (clique para abrir). Ao informar nascimento de menor de 18, pergunta se quer incluir representante.
+- Identificação e contato mais compacto; idade ao lado do rótulo "Nascimento".
+- Antecedentes obstétricos (G, PN, C, A e último parto/aborto) em uma linha, nas duas abas.
+- Comorbidades alinhadas; "Antecedente de trombose" virou "Trombose prévia (TVP/TEP)"; alergias e medicamentos lado a lado.
+- "Situação atual" virou "Está menstruando?" (Sim / Não, está amamentando / Não, pelo método atual).
+
 ## 1.5.0 — 02/12/2026 14:31
 - Rodapé fixo com "Gerar PDF", "Copiar nota" e "Nova consulta" (o gerar e o copiar seguem a aba aberta).
 - Nada bloqueia o PDF: uma janela lista o que falta (inclusive conflito de médico/CRM) e pede confirmação.
