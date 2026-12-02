@@ -25,3 +25,9 @@ Add new site → Import an existing project → GitHub → este repositório. Bu
   - `Implanon NXT® 68 mg (etonogestrel)`
   - `USO SUBDÉRMICO`
   - `Aplicar 01 implante contraceptivo subdérmico, em dose única, na face interna do braço, por profissional habilitado, conforme técnica recomendada pelo fabricante.`
+- [ ] Adolescentes (< 18 anos) — aguardando posição da Secretaria sobre assinatura do responsável:
+  - calcular idade pela data de nascimento;
+  - seção extra: acompanhante (nome, parentesco), avaliação de capacidade para consentir, idade do parceiro, triagem de violência, sorologias e vacinas (HPV, hepatite B) oferecidas;
+  - alertas: < 14 anos → notificação SINAN + Conselho Tutelar; 14–17 com sinais de violência → idem; responsável ausente → checar protocolo municipal;
+  - parágrafo na nota sobre sigilo, capacidade e notificações;
+  - preencher nome do representante legal na pág. 5 do termo.
