@@ -42,7 +42,8 @@ main{max-width:1200px;margin:0 auto;padding-block:12px 32px}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
 h2{font-family:var(--display);font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0}
 h3{font-size:.76rem;font-weight:600;color:var(--muted);margin:0 0 -4px}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px}
+.row.ago{grid-template-columns:repeat(4,minmax(0,1fr))}
 .row.ago{grid-template-columns:repeat(4,minmax(0,1fr))}
 .span2{grid-column:span 2}.full{grid-column:1/-1}
 @media (max-width:420px){.span2{grid-column:1/-1}}
@@ -50,9 +51,9 @@ label.f{display:flex;flex-direction:column;gap:2px;font-weight:500;font-size:.78
 input,select,textarea{font:inherit;font-size:.88rem;padding:5px 8px;color:var(--fg);border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--fg);min-width:0;width:100%}
 textarea{min-height:48px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.dateline{display:flex;gap:6px}
-.dateline input{flex:1}
-.today{flex:none;font-size:.75rem;padding:6px 9px;background:var(--accent-soft);color:var(--accent);border:1px solid transparent}
+.dateline{display:flex;gap:4px;flex-wrap:wrap}
+.dateline input{flex:1 1 9.2em;min-width:9.2em}
+.today{flex:none;font-size:.7rem;padding:3px 7px;background:var(--accent-soft);color:var(--accent);border:1px solid transparent}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 14px}
 .chk{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer;font-size:.86rem}
 .chk input{flex:none;width:17px;height:17px;margin:2px 0 0;accent-color:var(--accent)}
@@ -80,6 +81,12 @@ button.danger.armed{background:var(--bad);color:var(--card)}
 .medbar .row{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 #detMed summary{cursor:pointer;font-size:.8rem;color:var(--muted)}
 #detMed summary b{color:var(--fg)}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.06);padding-bottom:env(safe-area-inset-bottom,0px)}
+.barra-in{max-width:1200px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-block:8px}
+#barMsg{flex:1 1 200px;min-width:0}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.grp>span{font-weight:500;font-size:.78rem;color:var(--muted)}
+.opts2{display:flex;flex-wrap:wrap;gap:0 16px}
 details.paste{border:1px dashed var(--accent);border-radius:10px;background:var(--card);padding:8px 14px}
 details.paste summary{cursor:pointer;font-weight:600;color:var(--accent)}
 details.paste[open]{display:flex;flex-direction:column;gap:10px}
@@ -227,9 +234,10 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <select id="critGrav">
 <option value="auto">Automático (pelos dados acima)</option>
 <option value="hcg">β-hCG negativo</option>
+<option value="tr">Teste rápido de gravidez negativo</option>
 <option value="clinico">Critérios clínicos (OMS) preenchidos</option>
 </select></label>
-<label class="f" id="hcgBox" hidden>Data do β-hCG<input id="hcgData" type="date" data-hoje></label>
+<label class="f" id="hcgBox" hidden><span id="hcgLbl">Data do β-hCG</span><input id="hcgData" type="date" data-hoje></label>
 </section>
 
 <section>
@@ -254,13 +262,6 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <section>
 <h2>Nota para o prontuário</h2>
 <pre id="nota"></pre>
-<div class="btns">
-<button id="copiar" type="button">Copiar nota</button>
-<button id="gerar" type="button">Gerar termo (PDF)</button>
-<button id="limpar" type="button" class="sec">Nova consulta</button>
-</div>
-<span class="hint" id="copyMsg" aria-live="polite"></span>
-<div class="alerts" id="pdfMsg" aria-live="polite"></div>
 </section>
 <section>
 <h2>Receita</h2>
@@ -292,13 +293,23 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <h2>Exclusão de gravidez no dia</h2>
 <div class="row">
 <label class="f">DUM<input id="iDum" type="date" data-hoje></label>
-<label class="f">Teste de gravidez
-<select id="iTeste"><option value=""></option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+<div class="f grp"><span>Teste de gravidez</span><div class="opts2" data-g="iTeste">
+<label class="chk"><input type="checkbox" value="sim"><span>Sim</span></label>
+<label class="chk"><input type="checkbox" value="nao"><span>Não</span></label></div></div>
 </div>
-<div class="row" id="iTesteBox" hidden>
-<label class="f">Tipo<select id="iTesteTipo"><option>teste rápido urinário</option><option>β-hCG sérico</option></select></label>
-<label class="f">Data<input id="iTesteData" type="date" data-hoje></label>
-<label class="f">Resultado<select id="iTesteRes"><option>negativo</option><option>positivo</option></select></label>
+<div id="iTesteBox" hidden class="col" style="gap:8px">
+<div class="row">
+<div class="f grp"><span>Tipo</span><div class="opts2" data-g="iTesteTipo">
+<label class="chk"><input type="checkbox" value="teste rápido urinário"><span>Teste rápido</span></label>
+<label class="chk"><input type="checkbox" value="β-hCG sérico"><span>β-hCG sérico</span></label></div></div>
+<div class="f grp"><span>Resultado</span><div class="opts2" data-g="iTesteRes">
+<label class="chk"><input type="checkbox" value="negativo"><span>Negativo</span></label>
+<label class="chk"><input type="checkbox" value="positivo"><span>Positivo</span></label></div></div>
+</div>
+<div class="row">
+<label class="f">Data do exame<input id="iTesteData" type="date" data-hoje></label>
+<label class="f span2" id="iLabBox" hidden>Laboratório<input id="iLab" placeholder="Onde foi feito o β-hCG"></label>
+</div>
 </div>
 <label class="f" id="iSemTesteBox" hidden>Motivo para não testar<input id="iSemTeste" value="gravidez excluída por critérios clínicos (OMS)"></label>
 </section>
@@ -307,8 +318,9 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <h2>Procedimento</h2>
 <div class="row">
 <label class="f">Data da inserção<input id="iData" type="date" data-hoje></label>
-<label class="f">Braço
-<select id="iBraco"><option value="esquerdo">Esquerdo</option><option value="direito">Direito</option></select></label>
+<div class="f grp"><span>Braço</span><div class="opts2" data-g="iBraco">
+<label class="chk"><input type="checkbox" value="esquerdo"><span>Esquerdo</span></label>
+<label class="chk"><input type="checkbox" value="direito"><span>Direito</span></label></div></div>
 <label class="f">Braço não dominante?
 <select id="iNaoDom"><option value="sim">Sim</option><option value="nao">Não</option></select></label>
 </div>
@@ -318,8 +330,8 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <select id="iPalp"><option value="sim">Sim, palpado por médico e paciente</option><option value="nao">Não palpável</option></select></label>
 </div>
 <label class="f">Intercorrências<input id="iInterc" placeholder="Vazio = sem intercorrências"></label>
-<label class="f">Método de apoio por 7 dias
-<select id="iApoio"><option value="nao">Não necessário</option><option value="sim">Sim, preservativo ou abstinência</option></select></label>
+<label class="f">Método de apoio<input id="iApoio" list="apoioList" placeholder="Vazio = sem necessidade de método de apoio">
+<datalist id="apoioList"><option value="Preservativo ou abstinência por 21 dias"></option></datalist></label>
 </section>
 
 <section>
@@ -346,22 +358,24 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <section>
 <h2>Nota de procedimento</h2>
 <pre id="iNota"></pre>
-<div class="btns">
-<button id="iCopiar" type="button">Copiar nota</button>
-<button id="iGerar" type="button">Imprimir página 6 completa</button>
-<button id="iLimpar" type="button" class="sec">Nova inserção</button>
-</div>
-<span class="hint" id="iMsg" aria-live="polite"></span>
 </section>
 </div>
 </div>
 </main>
 
 <footer class="pad" id="rodape"></footer>
+<div class="barra pad" id="barra">
+<div class="barra-in">
+<button id="bGerar" type="button">Gerar termo (PDF)</button>
+<button id="bCopiar" type="button">Copiar nota</button>
+<button id="bNova" type="button" class="sec">Nova consulta</button>
+<span class="hint" id="barMsg" aria-live="polite"></span>
+</div>
+</div>
 
 <script>
 // ================= VERSÃO =================
-const VERSAO="1.4.0", DATA_VERSAO="02/12/2026 13:18";
+const VERSAO="1.5.0", DATA_VERSAO="02/12/2026 14:31";
 document.getElementById("ver").textContent=`v${VERSAO} · ${DATA_VERSAO}`;
 document.getElementById("rodape").textContent=`Versão ${VERSAO}, publicada em ${DATA_VERSAO} (horário de Brasília). Médico e unidade ficam salvos neste navegador; os dados da paciente ficam só nesta janela e somem ao fechar.`;
 
@@ -384,6 +398,9 @@ const UNIDADES=[{nome:"USF Jardim Zeballos",cnes:"7826117",cidade:"Guaíra - PR"
 const MEDICOS=[{nome:"ALNO POIARES VIEIRA",crm:"49410",uf:"PR"},{nome:"PATRICIA RODRIGUES MELO",crm:"49411",uf:"PR"}];
 
 const $=id=>document.getElementById(id);
+// grupos de caixas de marcar com uma só escolha
+const grp=g=>{const c=document.querySelector(`[data-g="${g}"] input:checked`);return c?c.value:"";};
+document.addEventListener("change",e=>{const box=e.target.closest("[data-g]");if(box&&e.target.checked)box.querySelectorAll("input").forEach(i=>{if(i!==e.target)i.checked=false;});},true);
 const val=id=>$(id).value.trim();
 const chk=(id,t)=>`<label class="chk"><input type="checkbox" id="${id}"><span>${t}</span></label>`;
 $("comorbBox").innerHTML=COMORB.map((t,i)=>chk("cm_"+i,t)).join("");
@@ -430,6 +447,7 @@ function abrirAba(ins,push=true){
   renderI();
  }
  window.scrollTo(0,0);
+ atualizarBarra();
 }
 $("tabBtnC").addEventListener("click",()=>abrirAba(false));
 $("tabBtnI").addEventListener("click",()=>abrirAba(true));
@@ -486,7 +504,7 @@ function render(){
  $("semCI").checked=CHECKS.every(([k])=>ck(k));
  const macNome=val("mac"), mac=tipoMac(macNome), wk=semanasDesde(val("macData"));
  const sit=val("ciclo"), lact=sit==="lact";
- $("lactBox").hidden=!lact; $("hcgBox").hidden=val("critGrav")!=="hcg";
+ $("lactBox").hidden=!lact; $("hcgBox").hidden=!["hcg","tr"].includes(val("critGrav"));$("hcgLbl").textContent=val("critGrav")==="tr"?"Data do teste rápido":"Data do β-hCG";
  $("cicloTit").textContent=sit==="lact"||sit==="amen"?"Características do ciclo antes da amenorreia":"Características do ciclo";
  const pp=val("ppSem")===""?null:+val("ppSem"), aleit=val("aleit");
  const idade=idadeAnos(val("nasc"));
@@ -507,7 +525,7 @@ function render(){
  // gravidez
  let gravTxt="", apoio=false;
  const crit=val("critGrav");
- if(crit==="hcg"){gravTxt=`β-hCG negativo em ${br(val("hcgData"))}`; if(!val("hcgData"))add("warn","Informe a data do β-hCG.");}
+ if(crit==="hcg"||crit==="tr"){const nomeT=crit==="hcg"?"β-hCG":"teste rápido de gravidez";gravTxt=`${nomeT} negativo em ${br(val("hcgData"))}`; if(!val("hcgData"))add("warn",`Informe a data do ${nomeT}.`);}
  else if(crit==="clinico"){gravTxt="critérios clínicos da OMS para exclusão de gestação preenchidos";}
  else if(mac==="AMPD"&&wk!=null){
   if(wk<=15) gravTxt=`última dose de AMPD há ${fmt(wk)} semanas, dentro da janela de 15 semanas`;
@@ -549,7 +567,7 @@ function render(){
  const medTxt=meds?(ind?`em uso de ${meds} (ATENÇÃO: possível indutor enzimático)`:`em uso de ${meds}, sem interação relevante`):"nega uso de medicamentos";
  const conduta=nivel==="bad"
   ?"Inserção adiada até resolução das pendências."+(mac==="AMPD"&&wk>15?" Solicitado β-hCG; orientado preservativo até a inserção.":"")
-  :`Encaminhada para inserção do implante de etonogestrel 68 mg. ${apoio?"Orientado preservativo ou abstinência por 7 dias após a inserção.":"Inserção sem necessidade de método de apoio."}`;
+  :`Encaminhada para inserção do implante de etonogestrel 68 mg. ${apoio?"Orientado preservativo ou abstinência por 21 dias após a inserção.":"Inserção sem necessidade de método de apoio."}`;
 
  $("nota").textContent=
 `Paciente comparece para aconselhamento contraceptivo.
@@ -583,41 +601,38 @@ $("tabConsulta").addEventListener("input",render);$("tabConsulta").addEventListe
 
 // ================= NOTA DE PROCEDIMENTO =================
 function renderI(){
- $("iTesteBox").hidden=val("iTeste")!=="sim"; $("iSemTesteBox").hidden=val("iTeste")!=="nao";
+ $("iTesteBox").hidden=grp("iTeste")!=="sim"; $("iSemTesteBox").hidden=grp("iTeste")!=="nao"; $("iLabBox").hidden=grp("iTesteTipo")!=="β-hCG sérico";
  const al=[]; const add=(c,t)=>al.push(`<div class="alert ${c}"><span>${t}</span></div>`);
  if(!val("iNome"))add("warn","Preencha o nome da paciente.");
- if(!val("iTeste"))add("warn","Informe se foi feito teste de gravidez.");
- if(val("iTeste")==="sim"&&val("iTesteRes")==="positivo")add("bad","Teste de gravidez positivo: não inserir.");
+ if(!grp("iTeste"))add("warn","Informe se foi feito teste de gravidez.");
+ if(grp("iTeste")==="sim"&&grp("iTesteRes")==="positivo")add("bad","Teste de gravidez positivo: não inserir.");
  if(!val("iLote")||!val("iValidade"))add("warn","Informe lote e validade do implante.");
  if(val("iValidade")&&val("iData")&&val("iValidade")<val("iData"))add("bad","Implante vencido na data da inserção.");
  if(val("iPalp")==="nao")add("bad","Implante não palpável: confirmar localização por imagem (US) e orientar método de apoio até a confirmação.");
  if(val("iNaoDom")==="nao")add("warn","Inserção no braço dominante: registre o motivo em intercorrências.");
- if(!val("iRetorno"))add("warn","Agende o retorno.");
+ if(!grp("iBraco"))add("warn","Marque o braço da inserção.");
+ if(grp("iTeste")==="sim"&&(!grp("iTesteTipo")||!grp("iTesteRes")))add("warn","Marque o tipo e o resultado do teste de gravidez.");
  $("iAlerts").innerHTML=al.join("")||`<div class="hint">Tudo preenchido.</div>`;
 
  const incl=INCL.map((t,i)=>$("ii_"+i).checked?(i===9&&val("iOutrasInd")?`Outras: ${val("iOutrasInd")}`:t):null).filter(Boolean);
- const teste=val("iTeste")==="sim"?`${val("iTesteTipo")} em ${br(val("iTesteData"))}: ${val("iTesteRes")}`:val("iTeste")==="nao"?`não realizado; ${val("iSemTeste")}`:"__";
+ const teste=grp("iTeste")==="sim"?`${grp("iTesteTipo")||"__"}${grp("iTesteTipo")==="β-hCG sérico"&&val("iLab")?` (laboratório ${val("iLab")})`:""} em ${br(val("iTesteData"))}: ${grp("iTesteRes")||"__"}`:grp("iTeste")==="nao"?`não realizado; ${val("iSemTeste")}`:"__";
  const anos=+val("iAnos"), retirada=addAnos(val("iData"),anos);
  $("iNota").textContent=
 `NOTA DE PROCEDIMENTO: INSERÇÃO DE IMPLANTE SUBDÉRMICO DE ETONOGESTREL 68 mg (IMPLANON NXT®)
 
 Paciente: ${val("iNome")||"__"}
 Antecedentes obstétricos: G${n2(val("iG"))} PN${n2(val("iP"))} C${n2(val("iC"))} A${n2(val("iA"))}. Último parto/aborto: ${val("iParto")?br(val("iParto")):"não se aplica"}.
-Critérios de inclusão: ${incl.length?incl.join("; "):"__"}.
 DUM: ${val("iDum")?br(val("iDum")):"não recorda"}.
 Teste de gravidez: ${teste}.
 TCLE e termo de busca ativa assinados.
 
 PROCEDIMENTO (${br(val("iData"))}, ${val("iEstab")||val("estab")||"__"}):
-Paciente em decúbito dorsal, braço ${val("iBraco")} ${val("iNaoDom")==="sim"?"(não dominante)":"(dominante)"} em abdução e rotação externa. Marcado o local de inserção na face interna do braço, sobre o músculo tríceps, cerca de 8-10 cm acima do epicôndilo medial e 3-5 cm posterior ao sulco bicipital. Antissepsia, anestesia local com lidocaína 2% ${val("iAnest")||"__"} mL. Inserção subdérmica com aplicador próprio, sem intercorrências técnicas. ${val("iPalp")==="sim"?"Implante palpado pelo médico e pela paciente após a inserção.":"IMPLANTE NÃO PALPÁVEL após a inserção."} Curativo e enfaixamento compressivo.
+Paciente em decúbito dorsal, braço ${grp("iBraco")||"__"} ${val("iNaoDom")==="sim"?"(não dominante)":"(dominante)"} em abdução e rotação externa. Marcado o local de inserção na face interna do braço, sobre o músculo tríceps, cerca de 8-10 cm acima do epicôndilo medial e 3-5 cm posterior ao sulco bicipital. Antissepsia, anestesia local com lidocaína 2% ${val("iAnest")||"__"} mL. Inserção subdérmica com aplicador próprio, sem intercorrências técnicas. ${val("iPalp")==="sim"?"Implante palpado pelo médico e pela paciente após a inserção.":"IMPLANTE NÃO PALPÁVEL após a inserção."} Curativo e enfaixamento compressivo.
 Intercorrências: ${val("iInterc")||"nenhuma"}.
 
 DADOS DO IMPLANTE: lote ${val("iLote")||"__"}, validade ${val("iValidade")?br(val("iValidade")):"__"}.
 
-ORIENTAÇÕES: retirar a faixa compressiva em 24 h e o curativo em 3 a 5 dias; manter o local limpo e seco; retornar se houver dor intensa, sinais de infecção, saída do implante ou se ele deixar de ser palpável. ${val("iApoio")==="sim"?"Usar preservativo ou abstinência por 7 dias.":"Sem necessidade de método de apoio."} Esperadas alterações do padrão de sangramento. O implante não protege contra ISTs. Retirada ou troca prevista até ${retirada?br(retirada):"__"} (${anos} anos).
-Retorno agendado: ${val("iRetorno")?br(val("iRetorno")):"__"}.
-
-${val("medico")||"__"} - CRM ${val("crm")||"__"}${val("ufcrm")?"-"+val("ufcrm").toUpperCase():""}`;
+ORIENTAÇÕES: retirar a faixa compressiva e o curativo em 24 h; manter o local limpo e seco; retornar se houver dor intensa, sinais de infecção, saída do implante ou se ele deixar de ser palpável. ${val("iApoio")?`Método de apoio: ${val("iApoio").replace(/\.$/,"").replace(/^./,c=>c.toLowerCase())}.`:"Sem necessidade de método de apoio."} Esperadas alterações do padrão de sangramento. O implante não protege contra ISTs. Retirada ou troca prevista até ${retirada?br(retirada):"__"} (${anos} anos).`;
 }
 $("tabInsercao").addEventListener("input",renderI);$("tabInsercao").addEventListener("change",renderI);
 
@@ -703,7 +718,7 @@ async function gerarP6(){
  const [pg6]=await doc.copyPages(orig,[5]); doc.addPage(pg6);
  const F=await criarCampos(doc);
  pagina6(F,0,{incl:INCL.map((_,i)=>$("ii_"+i).checked),outras:val("iOutrasInd"),g:val("iG"),p:val("iP"),c:val("iC"),a:val("iA"),parto:val("iParto"),
-  dum:val("iDum"),teste:val("iTeste"),retorno:val("iRetorno"),data:val("iData"),estab:val("iEstab")||val("estab"),validade:val("iValidade"),lote:val("iLote"),medico:val("medico"),crm:val("crm")});
+  dum:val("iDum"),teste:grp("iTeste"),retorno:val("iRetorno"),data:val("iData"),estab:val("iEstab")||val("estab"),validade:val("iValidade"),lote:val("iLote"),medico:val("medico"),crm:val("crm")});
  F.fim(); return await doc.save();
 }
 window.gerarPDF=gerarPDF; window.gerarP6=gerarP6;
@@ -713,37 +728,37 @@ function abrirPDF(bytes,nomeArq){
  if(!w){const a=document.createElement("a");a.href=url;a.download=nomeArq;a.click();}
 }
 
-// validação antes do termo: primeiro clique avisa, segundo gera mesmo assim
-let forcarTermo=false;
-$("gerar").addEventListener("click",async()=>{
- const errMed=conferirMedico(); if(errMed){$("pdfMsg").innerHTML=`<div class="alert bad"><span>${errMed}</span></div>`;return;}
- const faltas=[];
+// ================= RODAPÉ: gerar / copiar / nova consulta =================
+const naInsercao=()=>!$("tabInsercao").hidden;
+function msg(t){$("barMsg").textContent=t;}
+function atualizarBarra(){$("bGerar").textContent=naInsercao()?"Gerar PDF (pág. 6)":"Gerar termo (PDF)";}
+// nada bloqueia: lista o que falta e pede confirmação
+function confirmarFaltas(faltas){
+ if(!faltas.length)return true;
+ return window.confirm("Faltam dados:\n\n• "+faltas.join("\n• ")+"\n\nGerar o PDF mesmo assim? Os campos faltantes saem em branco (e podem ser preenchidos no próprio PDF).");}
+$("bGerar").addEventListener("click",async()=>{
+ const faltas=[]; const errMed=conferirMedico(); if(errMed)faltas.push(errMed);
  if(!val("medico"))faltas.push("médico (barra do topo)");
- if(!val("nome"))faltas.push("nome da paciente");
- if(!val("nasc"))faltas.push("data de nascimento");
- if(val("autoriza")==="sim"&&!val("tel")&&!val("email")&&!$("porCorreio").checked&&!$("porVisita").checked&&!val("outroContato"))faltas.push("ao menos uma forma de contato");
- const id=idadeAnos(val("nasc"));
- if(id!=null&&id<18&&!val("repLegal"))faltas.push("representante legal (paciente menor de idade)");
- if(faltas.length&&!forcarTermo){
-  $("pdfMsg").innerHTML=`<div class="alert warn"><span>Falta: ${faltas.join(", ")}. Clique de novo em "Gerar mesmo assim" para gerar com campos em branco.</span></div>`;
-  $("gerar").textContent="Gerar mesmo assim"; forcarTermo=true; return;}
- $("pdfMsg").innerHTML=`<div class="hint">Gerando...</div>`;
- try{abrirPDF(await gerarPDF(),"termo-implante.pdf");
-  $("pdfMsg").innerHTML=`<div class="hint">Termo aberto em nova aba. Os campos podem ser editados no PDF. Use Ctrl+P para imprimir.</div>`;}
- catch(err){$("pdfMsg").innerHTML=`<div class="alert bad"><span>Não foi possível gerar o PDF: ${err.message}</span></div>`;}
- forcarTermo=false; $("gerar").textContent="Gerar termo (PDF)";
+ if(naInsercao()){
+  if(!val("iNome"))faltas.push("nome da paciente");
+  if(!grp("iTeste"))faltas.push("teste de gravidez (sim/não)");
+  if(!val("iLote"))faltas.push("lote");
+  if(!val("iValidade"))faltas.push("validade");
+  if(!val("iRetorno"))faltas.push("data do retorno");
+ }else{
+  if(!val("nome"))faltas.push("nome da paciente");
+  if(!val("nasc"))faltas.push("data de nascimento");
+  if(val("autoriza")==="sim"&&!val("tel")&&!val("email")&&!$("porCorreio").checked&&!$("porVisita").checked&&!val("outroContato"))faltas.push("ao menos uma forma de contato");
+  const id=idadeAnos(val("nasc"));
+  if(id!=null&&id<18&&!val("repLegal"))faltas.push("representante legal (paciente menor de idade)");
+ }
+ if(!confirmarFaltas(faltas)){msg("Geração cancelada.");return;}
+ msg("Gerando...");
+ try{if(naInsercao()){abrirPDF(await gerarP6(),"ficha-insercao.pdf");msg("Página 6 aberta em nova aba. Campos editáveis. Ctrl+P para imprimir.");}
+  else{abrirPDF(await gerarPDF(),"termo-implante.pdf");msg("Termo aberto em nova aba. Campos editáveis. Ctrl+P para imprimir.");}}
+ catch(err){msg("Não foi possível gerar o PDF: "+err.message);}
 });
-$("tabConsulta").addEventListener("input",()=>{if(forcarTermo){forcarTermo=false;$("gerar").textContent="Gerar termo (PDF)";}});
-$("iGerar").addEventListener("click",async()=>{
- const errMed=conferirMedico(); if(errMed){$("iMsg").textContent=errMed;return;}
- $("iMsg").textContent="Gerando...";
- try{abrirPDF(await gerarP6(),"ficha-insercao.pdf");$("iMsg").textContent="Página 6 aberta em nova aba. Os campos podem ser editados. Use Ctrl+P para imprimir.";}
- catch(err){$("iMsg").textContent="Não foi possível gerar o PDF: "+err.message;}
-});
-
-// ================= COPIAR =================
-$("copiar").addEventListener("click",()=>copiar($("nota").textContent,$("nota"),$("copyMsg"),"Nota copiada."));
-$("iCopiar").addEventListener("click",()=>copiar($("iNota").textContent,$("iNota"),$("iMsg"),"Nota copiada."));
+$("bCopiar").addEventListener("click",()=>{const el=naInsercao()?$("iNota"):$("nota");copiar(el.textContent,el,{set textContent(t){msg(t);}},"Nota copiada.");});
 $("rx").addEventListener("click",e=>{const b=e.target.closest("[data-rx]");if(!b)return;const i=b.dataset.rx;
  copiar(RECEITA[i],$("rx_"+i),{set textContent(t){b.textContent=t.startsWith("Texto")?"Selecionado":"Copiado";setTimeout(()=>b.textContent="Copiar",1500);}});});
 
@@ -751,21 +766,25 @@ $("rx").addEventListener("click",e=>{const b=e.target.closest("[data-rx]");if(!b
 function limparConsulta(){
  $("tabConsulta").querySelectorAll("input,textarea").forEach(e=>{if(e.type==="checkbox")e.checked=false;else e.value=""});
  $("tabConsulta").querySelectorAll("select").forEach(s=>s.selectedIndex=0);
- $("contatoBox").hidden=false;$("copyMsg").textContent="";$("pdfMsg").innerHTML="";$("cabMsg").textContent="";
- forcarTermo=false;$("gerar").textContent="Gerar termo (PDF)";render();}
+ $("contatoBox").hidden=false;$("cabMsg").textContent="";render();}
 function limparInsercao(){
  $("tabInsercao").querySelectorAll("input").forEach(e=>{if(e.type==="checkbox")e.checked=false;else e.value=""});
  $("tabInsercao").querySelectorAll("select").forEach(s=>s.selectedIndex=0);
  $("iData").value=hojeISO();$("iAnest").value="2";
- $("iSemTeste").value="gravidez excluída por critérios clínicos (OMS)";$("iMsg").textContent="";renderI();}
-$("limpar").addEventListener("click",limparConsulta);
-$("iLimpar").addEventListener("click",limparInsercao);
+ $("iSemTeste").value="gravidez excluída por critérios clínicos (OMS)";renderI();}
+// "Nova consulta": tudo, menos médico e unidade
+$("bNova").addEventListener("click",()=>{
+ if(!window.confirm("Começar nova consulta? Os dados da paciente nas duas abas serão apagados (médico e unidade ficam)."))return;
+ limparConsulta();limparInsercao();abrirAba(false);msg("Pronto para nova consulta.");});
+// "Limpar tudo": inclusive médico e unidade
 let armado=null;
 $("limparTudo").addEventListener("click",()=>{
  const b=$("limparTudo");
  if(!armado){b.classList.add("armed");b.textContent="Confirmar: apagar tudo";armado=setTimeout(()=>{b.classList.remove("armed");b.textContent="Limpar tudo";armado=null;},4000);return;}
  clearTimeout(armado);armado=null;b.classList.remove("armed");b.textContent="Limpar tudo";
- limparConsulta();limparInsercao();abrirAba(false);});
+ limparConsulta();limparInsercao();
+ MCAMPOS.forEach(k=>$(k).value="");try{localStorage.removeItem(KEYMED);}catch(e){}
+ $("selUni").value="";$("selMed").value="";resumoMed();abrirAba(false);msg("Tudo apagado, inclusive médico e unidade.");});
 
 // Enter passa para o próximo campo nos antecedentes obstétricos
 [["g","p","c","a","dataParto"],["iG","iP","iC","iA","iParto"]].forEach(seq=>seq.forEach((id,i)=>{

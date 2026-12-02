@@ -42,18 +42,18 @@ Add new site → Import an existing project → GitHub → este repositório. Bu
 - [x] Campo "Colar cabeçalho do prontuário" já aberto ao carregar a página.
 - [x] Comorbidades: trocar a opção "Nenhuma" por "Nega" (na tela e na nota).
 - [x] Representante legal: campo de parentesco (ex.: mãe, pai, avó, tutor), impresso entre parênteses ao lado do nome no termo — ex.: "GIOVANA SIQUEIRA (MÃE)".
-- [ ] Geral:
+- [x] Geral:
   - "Limpar tudo" também limpa médico e unidade.
   - "Nova consulta" limpa tudo, menos médico e unidade.
   - Nada bloqueia a geração do PDF: gera em branco ou com o que houver; antes, uma janela lista o que falta e pede confirmação (vale também para o conflito de médico/CRM).
   - Rodapé fixo com "Gerar PDF", "Copiar nota" e "Nova consulta".
   - Campos de data cortados em telas estreitas (ex.: "Última dose / início", "Data" do teste): data inteira visível, botão "Hoje" menor ou abaixo.
   - Critério de exclusão de gravidez (consulta): incluir "Teste rápido negativo".
-- [ ] Aba Inserção (ficha pág. 6):
+- [x] Aba Inserção (ficha pág. 6):
   - Campo "Laboratório" onde foi feito o β-hCG.
   - Trocar listas por caixas de marcar: Teste de gravidez (sim/não), Tipo, Resultado e Braço.
   - Método de apoio: campo de texto livre.
-- [ ] Nota de procedimento:
+- [x] Nota de procedimento:
   - Tirar a linha "Critérios de inclusão", a linha "Retorno agendado" e a assinatura (nome do médico e CRM) do fim.
   - Incluir o laboratório do exame.
   - "retirar a faixa compressiva em 24 h e o curativo em 3 a 5 dias" → "retirar a faixa compressiva e o curativo em 24 h".

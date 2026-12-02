@@ -2,6 +2,15 @@
 
 Horários de Brasília. A versão em uso aparece no topo do app.
 
+## 1.5.0 — 02/12/2026 14:31
+- Rodapé fixo com "Gerar PDF", "Copiar nota" e "Nova consulta" (o gerar e o copiar seguem a aba aberta).
+- Nada bloqueia o PDF: uma janela lista o que falta (inclusive conflito de médico/CRM) e pede confirmação.
+- "Nova consulta" apaga as duas abas, menos médico e unidade; "Limpar tudo" apaga também médico e unidade.
+- Datas não ficam mais cortadas; botão "Hoje" menor e passa para baixo quando falta espaço.
+- Consulta: critério "Teste rápido de gravidez negativo"; método de apoio de 21 dias.
+- Inserção: caixas de marcar para teste de gravidez, tipo, resultado e braço; campo "Laboratório" do β-hCG; método de apoio em texto livre.
+- Nota de procedimento: sem critérios de inclusão, retorno e assinatura; com o laboratório; curativo e faixa retirados em 24 h; apoio por 21 dias (escolha do serviço).
+
 ## 1.4.0 — 02/12/2026 13:18
 - Barra "Unidade / Médico" no topo (mesmas regras do app de LME): USF Jardim Zeballos e USF Vila Alta; Dr. Alno e Dra. Patricia, ou "Outro (digitar)".
   - Nome, CRM e UF sempre do mesmo médico; CRM de um médico cadastrado com o nome de outro bloqueia o PDF.
