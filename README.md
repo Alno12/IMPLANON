@@ -34,8 +34,8 @@ Add new site → Import an existing project → GitHub → este repositório. Bu
   - `Implanon NXT® 68 mg (etonogestrel)`
   - `USO SUBDÉRMICO`
   - `Aplicar 01 implante contraceptivo subdérmico, em dose única, na face interna do braço, por profissional habilitado, conforme técnica recomendada pelo fabricante.`
-- [ ] "Situação atual" (contracepção e ciclo) começar em branco, sem "Menstruando" pré-selecionado.
-- [ ] Design mais compacto:
+- [x] "Situação atual" (contracepção e ciclo) começar em branco, sem "Menstruando" pré-selecionado.
+- [x] Design mais compacto:
   - reduzir espaçamentos, altura dos campos e padding das seções;
   - Elegibilidade: agrupar os "Item não confirmado" num único alerta (lista curta) em vez de um bloco por item;
   - aproveitar melhor a largura (mais campos por linha no computador).

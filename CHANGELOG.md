@@ -2,6 +2,14 @@
 
 Horários de Brasília. A versão em uso aparece no topo do app.
 
+## 1.3.0 — 02/12/2026 11:05
+- Colar cabeçalho não preenche mais telefone nem representante legal (preenchimento manual).
+- Enter passa para o próximo campo nos antecedentes obstétricos (G → PN → C → A → data do parto), nas duas abas.
+- "Situação atual" começa em branco.
+- Design mais compacto: menos espaçamento, campos mais baixos.
+- Elegibilidade: contraindicações não confirmadas agrupadas num único alerta.
+- Nome do representante legal desencostado do rótulo na pág. 5.
+
 ## 1.2.0 — 02/12/2026 09:53
 - Botão "Limpar tudo" (pede confirmação) para as duas abas.
 - Bloco "Receita" com botão de copiar em cada linha.

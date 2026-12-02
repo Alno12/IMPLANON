@@ -25,58 +25,58 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5}
 .pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.top-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px 0}
+.top-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:6px 0}
 .brand{display:flex;align-items:baseline;gap:4px 10px;flex:1 1 auto;min-width:0;flex-wrap:wrap}
 h1{font-family:var(--display);font-size:1.25rem;margin:0}
 @media (max-width:520px){header.top{position:static}.lg{display:none}#limparTudo{font-size:.8rem;padding:6px 10px}}
 .ver{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .tabs{max-width:1200px;margin:0 auto;display:flex;gap:4px;overflow-x:auto}
-.tab{background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px;font-weight:600;white-space:nowrap}
+.tab{background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:7px 12px;font-weight:600;white-space:nowrap}
 .tab.on{color:var(--accent);border-bottom-color:var(--accent)}
-main{max-width:1200px;margin:0 auto;padding-block:20px 48px}
-.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+main{max-width:1200px;margin:0 auto;padding-block:12px 32px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-.col{display:flex;flex-direction:column;gap:16px;min-width:0}
-.sticky{position:sticky;top:96px}
+.col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sticky{position:sticky;top:84px}
 @media (max-width:900px){.sticky{position:static}}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
 h2{font-family:var(--display);font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0}
-h3{font-size:.8rem;font-weight:600;color:var(--muted);margin:2px 0 -4px}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+h3{font-size:.76rem;font-weight:600;color:var(--muted);margin:0 0 -4px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 10px}
 .row.ago{grid-template-columns:repeat(4,minmax(0,1fr))}
 .span2{grid-column:span 2}.full{grid-column:1/-1}
 @media (max-width:420px){.span2{grid-column:1/-1}}
-label.f{display:flex;flex-direction:column;gap:5px;font-weight:500;font-size:.82rem;min-width:0}
-input,select,textarea{font:inherit;font-size:.92rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--fg);min-width:0;width:100%}
-textarea{min-height:60px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:2px;font-weight:500;font-size:.78rem;min-width:0;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:.88rem;padding:5px 8px;color:var(--fg);border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--fg);min-width:0;width:100%}
+textarea{min-height:48px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .dateline{display:flex;gap:6px}
 .dateline input{flex:1}
 .today{flex:none;font-size:.75rem;padding:6px 9px;background:var(--accent-soft);color:var(--accent);border:1px solid transparent}
-.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 16px}
-.chk{display:flex;gap:9px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 14px}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer;font-size:.86rem}
 .chk input{flex:none;width:17px;height:17px;margin:2px 0 0;accent-color:var(--accent)}
 .list .chk{border-bottom:1px dashed var(--line)}
 .list .chk:last-child{border-bottom:0}
-.master{padding:9px 12px;border:1px solid var(--accent);border-radius:8px;font-weight:600;background:var(--accent-soft)}
+.master{padding:6px 10px;border:1px solid var(--accent);border-radius:8px;font-weight:600;background:var(--accent-soft)}
 .pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:.82rem;font-weight:600;border:1px solid currentColor}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
-.alerts{display:flex;flex-direction:column;gap:6px}
-.alert{padding:8px 10px;border-radius:6px;border-left:3px solid currentColor;background:var(--note);font-size:.84rem}
+.alerts{display:flex;flex-direction:column;gap:4px}
+.alert{padding:6px 9px;border-radius:6px;border-left:3px solid currentColor;background:var(--note);font-size:.84rem}
 .alert span{color:var(--fg)}
 pre{font-family:var(--mono);font-size:.76rem;white-space:pre-wrap;word-break:break-word;background:var(--note);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0;max-height:60vh;overflow:auto}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--card);cursor:pointer}
+button{font:inherit;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--card);cursor:pointer}
 button.sec{background:transparent;color:var(--accent)}
 button.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
 button.danger.armed{background:var(--bad);color:var(--card)}
 .hint{color:var(--muted);font-size:.8rem;margin:0}
 .age{font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);align-self:flex-start}
 .rx{display:flex;flex-direction:column;gap:8px}
-.rxline{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+.rxline{display:flex;gap:10px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
 .rxline span{flex:1;min-width:0;font-size:.88rem}
 .rxline button{flex:none;font-size:.75rem;padding:5px 10px}
-details.paste{border:1px dashed var(--accent);border-radius:12px;background:var(--card);padding:12px 16px}
+details.paste{border:1px dashed var(--accent);border-radius:10px;background:var(--card);padding:8px 14px}
 details.paste summary{cursor:pointer;font-weight:600;color:var(--accent)}
 details.paste[open]{display:flex;flex-direction:column;gap:10px}
 footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);font-size:.75rem}
@@ -119,7 +119,7 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <label class="f">Contato para busca ativa
 <select id="autoriza"><option value="sim">Autoriza contato</option><option value="nao">Não autoriza contato</option></select></label>
 <div class="row" id="contatoBox">
-<label class="f" style="grid-column:span 1">DDD<input id="ddd" inputmode="numeric" maxlength="3"></label>
+<label class="f">DDD<input id="ddd" inputmode="numeric" maxlength="3"></label>
 <label class="f">Telefone<input id="tel" inputmode="tel"></label>
 <label class="f span2">E-mail<input id="email" type="email"></label>
 <label class="f full">Endereço<input id="end"></label>
@@ -172,6 +172,7 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 <label class="f">DUM<input id="dum" type="date" data-hoje></label>
 <label class="f">Situação atual
 <select id="ciclo">
+<option value=""></option>
 <option value="menstrua">Menstruando</option>
 <option value="lact">Amenorreia da lactação</option>
 <option value="amen">Amenorreia em uso de método</option>
@@ -339,7 +340,7 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 
 <script>
 // ================= VERSÃO =================
-const VERSAO="1.2.0", DATA_VERSAO="02/12/2026 09:53";
+const VERSAO="1.3.0", DATA_VERSAO="02/12/2026 11:05";
 document.getElementById("ver").textContent=`v${VERSAO} · ${DATA_VERSAO}`;
 document.getElementById("rodape").textContent=`Versão ${VERSAO}, publicada em ${DATA_VERSAO} (horário de Brasília). Os dados digitados ficam só nesta janela e somem ao fechar.`;
 
@@ -438,9 +439,7 @@ $("preencherCab").addEventListener("click",()=>{
  const r=lerCabecalho($("cabecalho").value);
  const feitos=[];
  const set=(id,v,rot)=>{if(v){$(id).value=v;feitos.push(rot);}};
- set("nome",r.nome,"nome");set("nasc",r.nasc,"nascimento");set("ddd",r.ddd,"DDD");set("tel",r.tel,"telefone");set("end",r.end,"endereço");
- const id=idadeAnos(r.nasc);
- if(id!=null&&id<18&&r.filiacao&&!$("repLegal").value){$("repLegal").value=r.filiacao.split("/")[0].trim();feitos.push("representante legal (1º nome da filiação, confira)");}
+ set("nome",r.nome,"nome");set("nasc",r.nasc,"nascimento");set("end",r.end,"endereço");
  $("cabMsg").textContent=feitos.length?`Preenchido: ${feitos.join(", ")}.`:"Não reconheci os dados. Confira se colou o bloco completo.";
  if(feitos.length){$("cabecalho").value="";}
  render();
@@ -465,7 +464,7 @@ function render(){
  const macNome=val("mac"), mac=tipoMac(macNome), wk=semanasDesde(val("macData"));
  const sit=val("ciclo"), lact=sit==="lact";
  $("lactBox").hidden=!lact; $("hcgBox").hidden=val("critGrav")!=="hcg";
- $("cicloTit").textContent=sit==="menstrua"?"Características do ciclo":"Características do ciclo antes da amenorreia";
+ $("cicloTit").textContent=sit==="lact"||sit==="amen"?"Características do ciclo antes da amenorreia":"Características do ciclo";
  const pp=val("ppSem")===""?null:+val("ppSem"), aleit=val("aleit");
  const idade=idadeAnos(val("nasc"));
  $("idade").hidden=idade==null; if(idade!=null)$("idade").textContent=`${idade} anos`;
@@ -509,7 +508,8 @@ function render(){
  if($("cm_6").checked&&!ind) add("warn","Epilepsia: confira se o anticonvulsivante é indutor enzimático e liste-o em medicamentos.");
  if(!comorbTxt) add("warn","Comorbidades não preenchidas. Marque \"Nenhuma\" se negar.");
  if(ind) add("bad",`Possível indutor enzimático (${ind[0]}): eficácia do implante reduzida. Reavalie o método.`);
- CHECKS.forEach(([k,t])=>{if(!ck(k)&&!(k==="grav"&&!gravTxt))add("bad",`Item não confirmado: ${t}.`)});
+ const naoConf=CHECKS.filter(([k])=>!ck(k)&&!(k==="grav"&&!gravTxt)).map(([,t])=>t.replace(/^Sem /,"").replace(/^./,c=>c.toUpperCase()));
+ if(naoConf.length) add("bad",naoConf.length===CHECKS.length-(gravTxt?0:1)?"Contraindicações não avaliadas. Marque \"Sem contraindicações\" ou revise item a item.":`Contraindicações não confirmadas: ${naoConf.join("; ")}.`);
 
  const label={ok:["ok","Apta para inserção"],warn:["warn","Revisar antes de inserir"],bad:["bad","Não inserir ainda"]}[nivel];
  $("status").innerHTML=`<span class="pill ${label[0]}">${label[1]}</span>`;
@@ -519,7 +519,7 @@ function render(){
  const x=b=>b?"[X]":"[ ]";
  const car=[val("reg")&&`ciclos ${val("reg")}`,val("fluxo")&&`fluxo ${val("fluxo")}`,val("dur")&&`duração de ${val("dur")} dias`,val("colica")&&`cólicas ${val("colica")}`].filter(Boolean).join(", ");
  let cicloTxt=sit==="lact"?"Amenorreia da lactação":sit==="amen"?"Amenorreia em uso de método hormonal":"";
- if(car) cicloTxt=sit==="menstrua"?car[0].toUpperCase()+car.slice(1):`${cicloTxt}; antes: ${car}`;
+ if(car) cicloTxt=cicloTxt?`${cicloTxt}; antes: ${car}`:car[0].toUpperCase()+car.slice(1);
  cicloTxt=cicloTxt?cicloTxt+".":"__.";
  const lactTxt=lact?`\nLactante, ${pp!=null?pp:"__"} semanas pós-parto, aleitamento ${aleit||"__"}.`:"";
  const macTxt=mac==="nenhum"?"nenhum":`${macNome}${val("macData")?`, última dose/início em ${br(val("macData"))}`:""}`;
@@ -667,7 +667,7 @@ async function gerarPDF(){
  F.datas(4,"data_busca",125,239,511,"____/____/________",hoje);
  F.campo(4,"nome_forma",272,525,212,nome.toUpperCase(),{size:9});
  F.datas(4,"nascimento",180,287,538,"____/____/_______",val("nasc"));
- F.campo(4,"representante",247,594,208,val("repLegal").toUpperCase(),{size:9});
+ F.campo(4,"representante",251,594,204,val("repLegal").toUpperCase(),{size:9});
  // pág. 6: só critérios e antecedentes; o resto em branco e editável
  pagina6(F,5,{incl:INCL.map((_,i)=>$("in_"+i).checked),outras:val("outrasInd"),g:val("g"),p:val("p"),c:val("c"),a:val("a"),parto:val("dataParto")});
  F.fim(); return await doc.save();
@@ -738,6 +738,10 @@ $("limparTudo").addEventListener("click",()=>{
  if(!armado){b.classList.add("armed");b.textContent="Confirmar: apagar tudo";armado=setTimeout(()=>{b.classList.remove("armed");b.textContent="Limpar tudo";armado=null;},4000);return;}
  clearTimeout(armado);armado=null;b.classList.remove("armed");b.textContent="Limpar tudo";
  limparConsulta();limparInsercao();abrirAba(false);});
+
+// Enter passa para o próximo campo nos antecedentes obstétricos
+[["g","p","c","a","dataParto"],["iG","iP","iC","iA","iParto"]].forEach(seq=>seq.forEach((id,i)=>{
+ if(i<seq.length-1)$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$(seq[i+1]).focus();$(seq[i+1]).select?.();}});}));
 
 // ================= INÍCIO =================
 $("iData").value=hojeISO();
