@@ -37,14 +37,13 @@ main{max-width:1200px;margin:0 auto;padding-block:12px 32px}
 .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 .col{display:flex;flex-direction:column;gap:10px;min-width:0}
-.sticky{position:sticky;top:84px}
-@media (max-width:900px){.sticky{position:static}}
+/* coluna da direita: presa no topo e com rolagem própria, para nunca passar da tela nem ficar atrás do rodapé */
+.sticky{position:sticky;top:var(--topH,84px);max-height:calc(100vh - var(--topH,84px) - var(--barH,64px) - 10px);overflow-y:auto;overscroll-behavior:contain;border-radius:10px}
+@media (max-width:900px){.sticky{position:static;max-height:none;overflow:visible}}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
 h2{font-family:var(--display);font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0}
 h3{font-size:.76rem;font-weight:600;color:var(--muted);margin:0 0 -4px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px}
-.row.ago{grid-template-columns:repeat(4,minmax(0,1fr))}
-.row.ago{grid-template-columns:repeat(4,minmax(0,1fr))}
 .span2{grid-column:span 2}.full{grid-column:1/-1}
 @media (max-width:420px){.span2{grid-column:1/-1}}
 label.f{display:flex;flex-direction:column;gap:2px;font-weight:500;font-size:.78rem;min-width:0;color:var(--muted)}
@@ -84,7 +83,7 @@ button.danger.armed{background:var(--bad);color:var(--card)}
 .barra{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.06);padding-bottom:env(safe-area-inset-bottom,0px)}
 .barra-in{max-width:1200px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-block:8px}
 #barMsg{flex:1 1 200px;min-width:0}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(var(--barH,64px) + 12px)}
 .grp>span{font-weight:500;font-size:.78rem;color:var(--muted)}
 .opts2{display:flex;flex-wrap:wrap;gap:0 16px}
 .pasteRow{display:flex;gap:8px;align-items:stretch}
@@ -400,7 +399,7 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 
 <script>
 // ================= VERSÃO =================
-const VERSAO="1.8.0", DATA_VERSAO="02/12/2026 16:12";
+const VERSAO="1.9.0", DATA_VERSAO="06/12/2026 23:06";
 document.getElementById("ver").textContent=`v${VERSAO} · ${DATA_VERSAO}`;
 document.getElementById("rodape").textContent=`Versão ${VERSAO}, publicada em ${DATA_VERSAO} (horário de Brasília). Médico e unidade ficam salvos neste navegador; os dados da paciente ficam só nesta janela e somem ao fechar.`;
 
@@ -419,7 +418,7 @@ const COMORB=["Nega","Hipertensão arterial","Diabetes mellitus","Hipotireoidism
 const INCL=["Atendida pelo consultório na rua","Adolescente em situação de maior vulnerabilidade social","Em situação de rua","Vivendo com HIV/Aids","Uso prejudicial de álcool e outras drogas","Transtorno mental de difícil manejo","Doença crônica grave (diabetes, hipertensão)","Sífilis, hepatites","Grande multípara (> 5 gestações)","Outras indicações"];
 const RECEITA=["Implanon NXT® 68 mg (etonogestrel)","USO SUBDÉRMICO","Aplicar 01 implante contraceptivo subdérmico, em dose única, na face interna do braço, por profissional habilitado, conforme técnica recomendada pelo fabricante."];
 // Cadastro (mesmo do app de LME). Dados do médico sempre amarrados: nome, CRM e UF do MESMO médico.
-const UNIDADES=[{nome:"USF Jardim Zeballos",cnes:"7826117",cidade:"Guaíra - PR"},{nome:"USF Vila Alta",cnes:"2783576",cidade:"Guaíra - PR"}];
+const UNIDADES=[{nome:"USF Jardim Zeballos",cnes:"7826117"},{nome:"USF Vila Alta",cnes:"2783576"}];
 const MEDICOS=[{nome:"ALNO POIARES VIEIRA",crm:"49410",uf:"PR"},{nome:"PATRICIA RODRIGUES MELO",crm:"49411",uf:"PR"}];
 
 const $=id=>document.getElementById(id);
@@ -437,10 +436,13 @@ $("rx").innerHTML=RECEITA.map((t,i)=>`<div class="rxline"><span id="rx_${i}">${t
 // ================= UTILITÁRIOS =================
 const hojeISO=()=>new Date().toLocaleDateString("sv-SE");
 function br(s){if(!s)return"__/__/____";const[y,m,d]=s.split("-");return`${d}/${m}/${y}`}
-function semanasDesde(s){if(!s)return null;return(Date.now()-new Date(s+"T12:00").getTime())/6048e5}
+// diferença em dias de calendário, sem depender da hora do dia (evita "-0,0 semanas" de manhã)
+const diasDesde=s=>s?Math.round((Date.parse(hojeISO())-Date.parse(s))/864e5):null;
+function semanasDesde(s){const d=diasDesde(s);return d==null?null:d/7}
+const futura=s=>!!s&&s>hojeISO();
 const n2=s=>s===""?"__":String(s).padStart(2,"0");
 function fmt(n){return n.toFixed(1).replace(".",",")}
-function idadeAnos(iso){if(!iso)return null;const n=new Date(iso+"T12:00"),h=new Date();let a=h.getFullYear()-n.getFullYear();if(h.getMonth()<n.getMonth()||(h.getMonth()===n.getMonth()&&h.getDate()<n.getDate()))a--;return a;}
+function idadeAnos(iso){if(!iso||futura(iso))return null;const n=new Date(iso+"T12:00"),h=new Date();let a=h.getFullYear()-n.getFullYear();if(h.getMonth()<n.getMonth()||(h.getMonth()===n.getMonth()&&h.getDate()<n.getDate()))a--;return a;}
 function addAnos(iso,n){if(!iso)return"";const d=new Date(iso+"T12:00");d.setFullYear(d.getFullYear()+n);return d.toLocaleDateString("sv-SE");}
 function tipoMac(s){s=s.toLowerCase();
  if(/trimestral|ampd|depo|medroxi/.test(s))return"AMPD";
@@ -488,8 +490,6 @@ function lerCabecalho(txt){
  r.nome=pega("Usuário Serviço:").replace(/^\d[\d.\-\/]*\s+/,"");
  const nasc=pega("Data de nascimento").match(/(\d{2})\/(\d{2})\/(\d{4})/);
  if(nasc)r.nasc=`${nasc[3]}-${nasc[2]}-${nasc[1]}`;
- const tel=pega("Telefone:").match(/\(?(\d{2})\)?\s*([\d\s-]{8,})/);
- if(tel){const num=tel[2].replace(/\D/g,"");r.ddd=tel[1];r.tel=num.length===9?num.replace(/(\d{5})(\d{4})/,"$1-$2"):num.replace(/(\d{4})(\d{4})/,"$1-$2");}
  const end=pega("Endereço:");
  if(end){
   const partes=end.split(" - ").map(s=>s.trim()).filter(s=>!/^ACS\b/i.test(s));
@@ -498,7 +498,6 @@ function lerCabecalho(txt){
   let txtEnd=limpas.join(" - ").replace(/\s*\/\s*/g,", ");
   r.end=txtEnd+(cep?`, CEP ${cep}`:"");
  }
- r.filiacao=pega("Filiação:");
  return r;
 }
 $("preencherCab").addEventListener("click",()=>{
@@ -513,7 +512,7 @@ $("preencherCab").addEventListener("click",()=>{
 
 // ================= INTERAÇÕES DOS CHECKBOXES =================
 $("comorbBox").addEventListener("change",e=>{const i=+e.target.id.slice(3);
- if(i===0&&e.target.checked){COMORB.forEach((_,j)=>{if(j)$("cm_"+j).checked=false});$("comorb").value="";}
+ if(i===0&&e.target.checked){COMORB.forEach((_,j)=>{if(j)$("cm_"+j).checked=false});$("comorb").value="";$("in_3").checked=false;$("in_6").checked=false;}
  else if(i>0&&e.target.checked)$("cm_0").checked=false;
  if(i===10)$("in_3").checked=e.target.checked;
  if(i===1||i===2)$("in_6").checked=$("cm_1").checked||$("cm_2").checked;});
@@ -527,7 +526,7 @@ $("autoriza").addEventListener("change",()=>{const n=$("autoriza").value==="nao"
 function render(){
  const ck=k=>$("ck_"+k).checked;
  $("semCI").checked=CHECKS.every(([k])=>ck(k));
- const macNome=val("mac"), mac=tipoMac(macNome), wk=semanasDesde(val("macData"));
+ const macNome=val("mac"), mac=tipoMac(macNome), macFut=futura(val("macData")), wk=macFut?null:semanasDesde(val("macData"));
  const sit=val("ciclo"), lact=sit==="lact";
  $("lactBox").hidden=!lact; $("hcgBox").hidden=!["hcg","tr"].includes(val("critGrav"));$("hcgLbl").textContent=val("critGrav")==="tr"?"Data do teste rápido":"Data do β-hCG";
  $("cicloTit").textContent=sit==="lact"||sit==="amen"?"Características do ciclo antes da amenorreia":"Características do ciclo";
@@ -537,6 +536,11 @@ function render(){
  const alerts=[]; let nivel="ok";
  const add=(cls,t)=>{alerts.push(`<div class="alert ${cls}"><span>${t}</span></div>`); if(cls==="bad")nivel="bad"; else if(cls==="warn"&&nivel!=="bad")nivel="warn";};
 
+ // datas no futuro (erro de digitação): avisa e não usa como critério
+ if(futura(val("nasc"))) add("bad","Data de nascimento no futuro: confira.");
+ if(macFut) add("bad","Data da última dose/início do método no futuro: confira. Ela não foi usada para excluir gravidez.");
+ if(futura(val("dum"))) add("bad","DUM no futuro: confira.");
+ if(futura(val("dataParto"))) add("bad","Data do último parto/aborto no futuro: confira.");
  // idade
  if(idade!=null&&idade<14) add("warn",`Paciente com ${idade} anos (menor de 14): notificação obrigatória no SINAN e comunicação ao Conselho Tutelar. A contracepção não deve ser negada.`);
  else if(idade!=null&&idade<18) add("warn",`Paciente com ${idade} anos: investigue sinais de violência ou exploração e confira a exigência de assinatura do responsável no protocolo municipal.`);
@@ -548,20 +552,25 @@ function render(){
  if(lact&&agoPreenchida&&P+C===0) add("bad","Lactação com PN0 C0: corrija a paridade.");
 
  // gravidez
- let gravTxt="", apoio=false;
+ let gravTxt="";
  const crit=val("critGrav");
- if(crit==="hcg"||crit==="tr"){const nomeT=crit==="hcg"?"β-hCG":"teste rápido de gravidez";gravTxt=`${nomeT} negativo em ${br(val("hcgData"))}`; if(!val("hcgData"))add("warn",`Informe a data do ${nomeT}.`);}
+ const lam=lact&&pp!=null&&pp<26&&(aleit==="exclusivo"||aleit==="predominante");
+ if(crit==="hcg"||crit==="tr"){const nomeT=crit==="hcg"?"β-hCG":"teste rápido de gravidez";
+  if(futura(val("hcgData")))add("bad",`Data do ${nomeT} no futuro: confira.`);
+  else{gravTxt=`${nomeT} negativo em ${br(val("hcgData"))}`; if(!val("hcgData"))add("warn",`Informe a data do ${nomeT}.`);}}
  else if(crit==="clinico"){gravTxt="critérios clínicos da OMS para exclusão de gestação preenchidos";}
  else if(mac==="AMPD"&&wk!=null){
   if(wk<=15) gravTxt=`última dose de AMPD há ${fmt(wk)} semanas, dentro da janela de 15 semanas`;
-  else {apoio=true;add("bad",`Última dose de AMPD há ${fmt(wk)} semanas, fora da janela. Solicite β-hCG antes de inserir.`);}
+  else {add("bad",`Última dose de AMPD há ${fmt(wk)} semanas, fora da janela. Solicite β-hCG antes de inserir.`);}
  }
- else if(lact&&pp!=null&&pp<26&&(aleit==="exclusivo"||aleit==="predominante")) gravTxt="critérios de LAM preenchidos (< 6 meses pós-parto, aleitamento exclusivo/predominante, amenorreia)";
+ else if(lam) gravTxt="critérios de LAM preenchidos (< 6 meses pós-parto, aleitamento exclusivo/predominante, amenorreia)";
  else if(mac==="AMPD") add("warn","Informe a data da última dose de AMPD.");
  else if(lact&&(pp==null||!aleit)) add("warn","Informe tempo pós-parto e tipo de aleitamento para avaliar o LAM.");
  else add("warn","Sem critério automático de exclusão de gestação. Escolha β-hCG ou critérios clínicos.");
- if(mac!=="AMPD"&&crit==="auto"&&!gravTxt.startsWith("critérios de LAM")) apoio=true;
- if(mac==="mensal"&&wk!=null&&wk<=4.5) apoio=false;
+ // método de apoio (21 dias) sempre, salvo se a paciente já está protegida no dia: AMPD na janela, injetável mensal recente ou LAM.
+ // Teste negativo ou critérios clínicos não dispensam o apoio.
+ const protegida=(mac==="AMPD"&&wk!=null&&wk<=15)||(mac==="mensal"&&wk!=null&&wk<=4.5)||lam;
+ const apoio=!protegida;
  if(!gravTxt&&ck("grav")) add("bad","Gravidez marcada como excluída sem critério documentado.");
  if(lact&&pp!=null&&pp<6) add("warn","Menos de 6 semanas pós-parto: categoria 2 no MEC/OMS.");
 
@@ -631,6 +640,10 @@ function renderI(){
  const al=[]; const add=(c,t)=>al.push(`<div class="alert ${c}"><span>${t}</span></div>`);
  if(!val("iNome"))add("warn","Preencha o nome da paciente.");
  if(!grp("iTeste"))add("warn","Informe se foi feito teste de gravidez.");
+ if(futura(val("iDum")))add("bad","DUM no futuro: confira.");
+ if(futura(val("iParto")))add("bad","Data do último parto/aborto no futuro: confira.");
+ if(grp("iTeste")==="sim"&&futura(val("iTesteData")))add("bad","Data do teste de gravidez no futuro: confira.");
+ if(val("iRetorno")&&val("iData")&&val("iRetorno")<val("iData"))add("warn","Retorno agendado antes da data da inserção: confira.");
  if(grp("iTeste")==="sim"&&grp("iTesteRes")==="positivo")add("bad","Teste de gravidez positivo: não inserir.");
  if(!val("iLote")||!val("iValidade"))add("warn","Informe lote e validade do implante.");
  if(val("iValidade")&&val("iData")&&val("iValidade")<val("iData"))add("bad","Implante vencido na data da inserção.");
@@ -754,10 +767,10 @@ function nomeArquivo(tipo,nome){
  const limpo=(nome||"SEM NOME").toUpperCase().replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").trim();
  return `IMPLANON - ${tipo} - ${limpo} - ${dd}-${mm}-${d.getFullYear()}.pdf`.normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
 // salva no computador (pasta de downloads) e abre em nova aba para imprimir
-function abrirPDF(bytes,nomeArq){
+function abrirPDF(bytes,nomeArq,aba){
  const url=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));
  const a=document.createElement("a");a.href=url;a.download=nomeArq;document.body.appendChild(a);a.click();a.remove();
- window.open(url,"_blank");
+ if(aba&&!aba.closed)aba.location.href=url;
  setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 
@@ -786,10 +799,13 @@ $("bGerar").addEventListener("click",async()=>{
   if(id!=null&&id<18&&!val("repLegal"))faltas.push("representante legal (paciente menor de idade)");
  }
  if(!confirmarFaltas(faltas)){msg("Geração cancelada.");return;}
+ // abre a aba já no clique; o PDF é carregado nela quando ficar pronto
+ let aba=null;try{aba=window.open("","_blank");if(aba)aba.document.write("<title>Gerando PDF…</title><p style='font-family:sans-serif'>Gerando PDF…</p>");}catch(e){}
  msg("Gerando...");
- try{if(naInsercao()){const n=nomeArquivo("FICHA DE INSERCAO",val("iNome"));abrirPDF(await gerarP6(n),n);msg(`Salvo em Downloads como "${n}" e aberto em nova aba.`);}
-  else{const n=nomeArquivo("TERMO DE ESCLARECIMENTO",val("nome"));abrirPDF(await gerarPDF(n),n);msg(`Salvo em Downloads como "${n}" e aberto em nova aba.`);}}
- catch(err){msg("Não foi possível gerar o PDF: "+err.message);}
+ try{const ins=naInsercao(),n=ins?nomeArquivo("FICHA DE INSERCAO",val("iNome")):nomeArquivo("TERMO DE ESCLARECIMENTO",val("nome"));
+  abrirPDF(ins?await gerarP6(n):await gerarPDF(n),n,aba);
+  msg(`Salvo em Downloads como "${n}"`+(aba?" e aberto em nova aba.":". O navegador bloqueou a nova aba; abra pelo arquivo baixado."));}
+ catch(err){if(aba)aba.close();msg("Não foi possível gerar o PDF: "+err.message);}
 });
 $("bCopiar").addEventListener("click",()=>{const el=naInsercao()?$("iNota"):$("nota");copiar(el.textContent,el,{set textContent(t){msg(t);}},"Nota copiada.");});
 $("rx").addEventListener("click",e=>{const b=e.target.closest("[data-rx]");if(!b)return;const i=b.dataset.rx;
@@ -803,7 +819,7 @@ function limparConsulta(){
 function limparInsercao(){
  $("tabInsercao").querySelectorAll("input").forEach(e=>{if(e.type==="checkbox")e.checked=false;else e.value=""});
  $("tabInsercao").querySelectorAll("select").forEach(s=>s.selectedIndex=0);
- $("iData").value=hojeISO();$("iAnest").value="2";
+ $("iData").value=iDataAuto=hojeISO();$("iAnest").value="2";
  $("iSemTeste").value="gravidez excluída por critérios clínicos (OMS)";$("iApoio").value="Preservativo ou abstinência por 21 dias";$("iEstab").value=val("estab");renderI();}
 // "Nova consulta": tudo, menos médico e unidade
 $("bNova").addEventListener("click",()=>{
@@ -841,12 +857,17 @@ function montarSel(id,list,tipo){const sel=$(id);sel.textContent="";
   if(p)aplicarMed(tipo,p);else if(sel.value==="outro"){$("detMed").open=true;(tipo==="uni"?$("estab"):$("medico")).focus();}
   resumoMed();render();renderI();};
  const cur=tipo==="uni"?$("cnes").value:$("crm").value;sel.value=list.some(p=>(tipo==="uni"?p.cnes:p.crm)===cur)?cur:(cur?"outro":"");}
+// tudo como texto puro (o que for digitado nunca vira código da página)
 function resumoMed(){
- const p=[val("estab")&&`<b>${val("estab")}</b>`,val("cnes")&&`CNES ${val("cnes")}`,val("medico")&&`<b>${val("medico")}</b>`,val("crm")&&`CRM ${val("crm")}${val("ufcrm")?"-"+val("ufcrm").toUpperCase():""}`].filter(Boolean);
- $("resumoMed").innerHTML=(p.length?p.join(" · "):"Escolha a unidade e o médico")+" — editar";
- const erro=conferirMedico();
- $("medMsg").innerHTML=erro?`<div class="alert bad"><span>${erro}</span></div>`:(!val("medico")?`<div class="alert warn"><span>Escolha o médico: o nome e o CRM saem no termo e na ficha.</span></div>`:"");}
-// nome, CRM e UF sempre do MESMO médico; CRM de um cadastrado com nome de outro bloqueia o PDF
+ const p=[[val("estab"),1],[val("cnes")&&`CNES ${val("cnes")}`],[val("medico"),1],[val("crm")&&`CRM ${val("crm")}${val("ufcrm")?"-"+val("ufcrm").toUpperCase():""}`]].filter(([t])=>t);
+ const el=$("resumoMed");el.textContent="";
+ if(!p.length)el.append("Escolha a unidade e o médico");
+ p.forEach(([t,negrito],i)=>{if(i)el.append(" · ");if(negrito){const b=document.createElement("b");b.textContent=t;el.append(b);}else el.append(t);});
+ el.append(" — editar");
+ const erro=conferirMedico(), m=$("medMsg");m.textContent="";
+ const aviso=(cls,t)=>{const d=document.createElement("div"),sp=document.createElement("span");d.className="alert "+cls;sp.textContent=t;d.append(sp);m.append(d);};
+ if(erro)aviso("bad",erro);else if(!val("medico"))aviso("warn","Escolha o médico: o nome e o CRM saem no termo e na ficha.");}
+// nome, CRM e UF sempre do MESMO médico; CRM de um cadastrado com nome de outro gera aviso (entra na confirmação do PDF)
 function conferirMedico(){
  const p=MEDICOS.find(m=>norm(m.nome)===norm(val("medico")));
  if(p){if(val("crm")!==p.crm||val("ufcrm").toUpperCase()!==p.uf){$("crm").value=p.crm;$("ufcrm").value=p.uf;salvarMed();}return"";}
@@ -880,7 +901,16 @@ $("estab").addEventListener("focus",()=>{$("estab").dataset.antes=val("estab");}
 $("estab").addEventListener("input",()=>{if(!val("iEstab")||val("iEstab")===$("estab").dataset.antes)$("iEstab").value=val("estab");$("estab").dataset.antes=val("estab");});
 
 // ================= INÍCIO =================
-$("iData").value=hojeISO();
+// data da inserção: se ainda for a preenchida automaticamente e o dia virou, atualiza
+var iDataAuto=hojeISO(); $("iData").value=iDataAuto;
+function atualizarDia(){if(val("iData")===iDataAuto&&iDataAuto!==hojeISO()){$("iData").value=iDataAuto=hojeISO();renderI();}render();}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualizarDia();});
+$("bGerar").addEventListener("pointerdown",atualizarDia);
+// altura real do topo e do rodapé (o rodapé quebra em 2 linhas no celular)
+function medirBarras(){const st=document.documentElement.style;st.setProperty("--barH",$("barra").offsetHeight+"px");
+ const h=document.querySelector("header.top");st.setProperty("--topH",(getComputedStyle(h).position==="sticky"?h.offsetHeight+10:10)+"px");}
+if(window.ResizeObserver){const ro=new ResizeObserver(medirBarras);ro.observe($("barra"));ro.observe(document.querySelector("header.top"));}
+window.addEventListener("resize",medirBarras);medirBarras();
 if(!val("iEstab"))$("iEstab").value=val("estab");
 render(); renderI();
 if(location.hash==="#insercao")abrirAba(true,false);

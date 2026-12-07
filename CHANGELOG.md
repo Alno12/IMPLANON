@@ -2,6 +2,21 @@
 
 Horários de Brasília. A versão em uso aparece no topo do app.
 
+## 1.9.0 — 06/12/2026 23:06
+Revisão geral do código.
+- Computador: a coluna da direita (Elegibilidade, Nota e Receita) tem rolagem própria e não passa mais da tela nem fica atrás do rodapé.
+- Celular: a página reserva a altura real do rodapé, que não cobre mais o fim da página.
+- Datas no futuro (erro de digitação) geram alerta e não servem mais para excluir gravidez. Vale para última dose do método, DUM, nascimento, parto/aborto e data do teste. Fim do "há -0,0 semanas" de manhã.
+- Método de apoio (21 dias) passa a ser orientado sempre que a paciente não estiver protegida no dia (AMPD na janela, injetável mensal recente ou LAM), mesmo com teste de gravidez negativo ou critérios clínicos.
+- "Nega" nas comorbidades também desmarca os critérios automáticos da ficha (HIV, doença crônica grave).
+- Nome do médico e da unidade são exibidos como texto puro (o que for digitado nunca vira código da página).
+- PDF: a nova aba abre já no clique, para não ser bloqueada no Safari e no app do iPhone.
+- Data da inserção se atualiza se o app ficar aberto de um dia para o outro.
+- Modo offline: com internet lenta, após 4 s usa a cópia salva.
+- Retorno agendado antes da data de inserção gera alerta.
+- Testes automáticos (`testes/rodar.js`), rodados pelo GitHub a cada envio.
+- Limpeza de código sem uso.
+
 ## 1.8.0 — 02/12/2026 16:12
 - Ao gerar, o PDF é salvo automaticamente na pasta de downloads e também aberto em nova aba.
 - Nome do arquivo: "IMPLANON - TERMO DE ESCLARECIMENTO - NOME DA PACIENTE - DD-MM-AAAA.pdf" e "IMPLANON - FICHA DE INSERCAO - NOME - DD-MM-AAAA.pdf" (sem acentos e com hífen na data, porque "/" não é permitido em nome de arquivo).

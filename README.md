@@ -13,10 +13,22 @@ Nenhum dado de paciente é enviado a servidor: tudo roda no navegador e some ao 
 - `index.html` — o app.
 - `termo.pdf` — termo em branco usado como base.
 - `pdf-lib.min.js` — biblioteca pdf-lib 1.17.1 (MIT), usada para preencher o PDF.
+- `sw.js`, `manifest.webmanifest`, `icons/` — instalação como aplicativo e uso offline.
+- `testes/rodar.js` — testes automáticos (só dados fictícios).
 
 ## Versões
 
 Cada mudança atualiza `VERSAO` e `DATA_VERSAO` em `index.html`, o nome do cache em `sw.js` e o `CHANGELOG.md`.
+
+## Testes
+
+Rodam sozinhos no GitHub (aba Actions) a cada envio. Para rodar no computador: `npm install --no-save playwright@1.63.0`, `npx playwright install chromium` e `node testes/rodar.js`. Nunca usar dados reais de paciente nos testes.
+
+## Fluxo de publicação
+
+1. Cada mudança é feita na branch `dev`, com nova versão no `CHANGELOG.md`, e os testes precisam passar.
+2. A versão em `dev` pode ser vista em https://dev--etonogestrel.netlify.app/ (exige "Branch deploys" ligado no Netlify).
+3. Só depois de "aprovo a X.Y.Z" a versão vai para a `main`, que é o site oficial.
 
 ## Instalar como aplicativo
 
@@ -25,7 +37,7 @@ Cada mudança atualiza `VERSAO` e `DATA_VERSAO` em `index.html`, o nome do cache
 
 ## Publicação no Netlify
 
-Add new site → Import an existing project → GitHub → este repositório. Build command e publish directory em branco (raiz). Cada push na branch `main` publica de novo.
+Add new site → Import an existing project → GitHub → este repositório. Build command e publish directory em branco (raiz). Cada push na branch `main` publica de novo. Para ver a `dev` antes de aprovar: Site configuration → Build & deploy → Branches and deploy contexts → Branch deploys → "Let me add individual branches" → `dev`.
 
 ## Pendências
 
