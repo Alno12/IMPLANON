@@ -2,6 +2,11 @@
 
 Horários de Brasília. A versão em uso aparece no topo do app.
 
+## 1.10.0 — 11/12/2026 16:45
+- Termo novo da Secretaria, com duração de 5 anos (páginas 1 a 3 diziam 3 anos).
+- Página 6 reposicionada para o layout novo: critérios de inclusão, antecedentes, DUM, teste, retorno, dados do implante, médico e CRM.
+- "X" dos critérios de inclusão um pouco menor e na altura do texto, sem encostar no parêntese.
+
 ## 1.9.0 — 06/12/2026 23:06
 Revisão geral do código.
 - Computador: a coluna da direita (Elegibilidade, Nota e Receita) tem rolagem própria e não passa mais da tela nem fica atrás do rodapé.

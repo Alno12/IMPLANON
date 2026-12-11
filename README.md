@@ -11,7 +11,7 @@ Nenhum dado de paciente é enviado a servidor: tudo roda no navegador e some ao 
 ## Arquivos
 
 - `index.html` — o app.
-- `termo.pdf` — termo em branco usado como base.
+- `termo.pdf` — termo em branco usado como base (versão de 5 anos da Secretaria, recebida em 12/2026). Se a Secretaria mudar o termo, as coordenadas dos campos em `index.html` precisam ser medidas de novo.
 - `pdf-lib.min.js` — biblioteca pdf-lib 1.17.1 (MIT), usada para preencher o PDF.
 - `sw.js`, `manifest.webmanifest`, `icons/` — instalação como aplicativo e uso offline.
 - `testes/rodar.js` — testes automáticos (só dados fictícios).
