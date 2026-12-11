@@ -1,6 +1,6 @@
 // Rede primeiro (sempre pega a versão mais nova quando há internet); cache como reserva offline.
 // Com rede lenta, depois de 4 s usa a cópia salva (se houver) em vez de ficar esperando.
-const CACHE = "implante-v1.10.0";
+const CACHE = "implante-v1.11.0";
 const ESPERA = 4000;
 const ARQUIVOS = ["./", "index.html", "termo.pdf", "pdf-lib.min.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS))); self.skipWaiting(); });

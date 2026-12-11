@@ -399,7 +399,7 @@ footer{max-width:1200px;margin:0 auto;padding-block:0 32px;color:var(--muted);fo
 
 <script>
 // ================= VERSÃO =================
-const VERSAO="1.10.0", DATA_VERSAO="11/12/2026 16:45";
+const VERSAO="1.11.0", DATA_VERSAO="11/12/2026 16:49";
 document.getElementById("ver").textContent=`v${VERSAO} · ${DATA_VERSAO}`;
 document.getElementById("rodape").textContent=`Versão ${VERSAO}, publicada em ${DATA_VERSAO} (horário de Brasília). Médico e unidade ficam salvos neste navegador; os dados da paciente ficam só nesta janela e somem ao fechar.`;
 
@@ -721,6 +721,10 @@ function pagina6(F,pg,d){
  F.campo(pg,"medico",181,668.0,285,d.medico);
  F.campo(pg,"crm",117,681.8,52,d.crm);
 }
+// número da página no canto inferior direito, alinhado à margem do texto (o termo novo veio sem numeração)
+async function numerar(doc,nums){
+ const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+ doc.getPages().forEach((pg,i)=>{const t=String(nums[i]);pg.drawText(t,{x:523-font.widthOfTextAtSize(t,11),y:H-828,size:11,font,color:PDFLib.rgb(0,0,0)});});}
 async function gerarPDF(titulo){
  const doc=await carregarTermo(); const F=await criarCampos(doc);
  const hoje=hojeISO(), nome=val("nome");
@@ -751,6 +755,7 @@ async function gerarPDF(titulo){
  F.campo(4,"representante",251,594,204,(val("repLegal")+(val("repLegal")&&val("repParent")?` (${val("repParent")})`:"")).toUpperCase(),{size:9});
  // pág. 6: só critérios e antecedentes; o resto em branco e editável
  pagina6(F,5,{incl:INCL.map((_,i)=>$("in_"+i).checked),outras:val("outrasInd"),g:val("g"),p:val("p"),c:val("c"),a:val("a"),parto:val("dataParto")});
+ await numerar(doc,[1,2,3,4,5,6]);
  F.fim(); if(titulo)doc.setTitle(titulo.replace(/\.pdf$/,""),{showInWindowTitleBar:true}); return await doc.save();
 }
 async function gerarP6(titulo){
@@ -760,6 +765,7 @@ async function gerarP6(titulo){
  const F=await criarCampos(doc);
  pagina6(F,0,{incl:INCL.map((_,i)=>$("ii_"+i).checked),outras:val("iOutrasInd"),g:val("iG"),p:val("iP"),c:val("iC"),a:val("iA"),parto:val("iParto"),
   dum:val("iDum"),teste:grp("iTeste"),retorno:val("iRetorno"),data:val("iData"),estab:val("iEstab"),validade:val("iValidade"),lote:val("iLote"),medico:val("medico"),crm:val("crm")});
+ await numerar(doc,[6]); // mantém o número que a ficha tem dentro do termo
  F.fim(); if(titulo)doc.setTitle(titulo.replace(/\.pdf$/,""),{showInWindowTitleBar:true}); return await doc.save();
 }
 window.gerarPDF=gerarPDF; window.gerarP6=gerarP6;

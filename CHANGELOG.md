@@ -2,6 +2,9 @@
 
 Horários de Brasília. A versão em uso aparece no topo do app.
 
+## 1.11.0 — 11/12/2026 16:49
+- Páginas numeradas no canto inferior direito (o termo novo veio sem numeração): 1 a 6 no termo; a ficha avulsa sai com o número 6, o mesmo que tem dentro do termo.
+
 ## 1.10.0 — 11/12/2026 16:45
 - Termo novo da Secretaria, com duração de 5 anos (páginas 1 a 3 diziam 3 anos).
 - Página 6 reposicionada para o layout novo: critérios de inclusão, antecedentes, DUM, teste, retorno, dados do implante, médico e CRM.
